@@ -1,10 +1,12 @@
 ## HTTP or PB Client with default settings
 
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.RiakFactory;    
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakFactory;    
 
-    IRiakClient myHttpClient = RiakFactory.httpClient();
-    IRiakClient myPbClient = RiakFactory.pbcClient();
+IRiakClient myHttpClient = RiakFactory.httpClient();
+IRiakClient myPbClient = RiakFactory.pbcClient();
+```
 
 ## HTTP or PB client with supplied configuration
 
