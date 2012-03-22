@@ -29,10 +29,15 @@
     import com.basho.riak.client.raw.pbc.PBClusterConfig;
 
     int maxConnections = 50;
+
     HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
-    
-    // See example above for other options beside defaults
+    // See example above for client config options
     HTTPClientConfig myHttpClientConfig = HTTPClientConfig.defaults();
-    myHttpClusterConfig.addHosts(myHttpClientConfig, "192.168.1.10:9098","192.168.1.11:9088","192.168.1.12:8098");
-    
+    myHttpClusterConfig.addHosts(myHttpClientConfig, "192.168.1.10:8098","192.168.1.11:8098","192.168.1.12:8098");
     IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
+
+    PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
+    // See above examples for client config options.
+    PBClientConfig myPbClientConfig = PBClientConfig.defaults();
+    myPbClusterConfig.addHosts(myHttpClientConfig, "192.168.1.10","192.168.1.11","192.168.1.12");
+    IRiakClient myPbClient = RiakFactory.newClient(myPbClusterConfig);
