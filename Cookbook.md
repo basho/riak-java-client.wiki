@@ -1,2 +1,1 @@
-
-* Obtaining an instance of a client
+* [[Obtaining an instance of a client with the RiakFacotry|ClientFactory]]
