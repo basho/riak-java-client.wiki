@@ -44,6 +44,6 @@ IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
 PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
 // See above examples for client config options
 PBClientConfig myPbClientConfig = PBClientConfig.defaults();
-myPbClusterConfig.addHosts(myHttpClientConfig, "192.168.1.10","192.168.1.11","192.168.1.12");
+myPbClusterConfig.addHosts(myPbClientConfig, "192.168.1.10","192.168.1.11","192.168.1.12");
 IRiakClient myPbClient = RiakFactory.newClient(myPbClusterConfig);
 ```
