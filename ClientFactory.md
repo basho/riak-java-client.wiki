@@ -1,4 +1,3 @@
-
 ## HTTP or PB Client with default settings
 
     import com.basho.riak.client.IRiakClient;
@@ -20,7 +19,7 @@
 
     // see Javadoc for PBClientConfig.Builder for all options
     PBClientConfig pbcc = PBClientConfig.Builder().withConnectionTimeoutMillis(30000).withHost("192.168.1.22").build();
-    IRiakClient myPbClient = RiakFactory(pbcc);
+    IRiakClient myPbClient = RiakFactory.newClient(pbcc);
 
 ## HTTP or PB cluster client
 
