@@ -33,4 +33,20 @@ riakClient = RiakFactory.httpClient();
 Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
 Pojo myObject = myBucket.fetch("TestKey", Pojo.class).execute();
 System.out.println(myObject.foo);
+```
+## Fetch data, changing query parameters for just this request
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+import com.basho.riak.client.cap.Quora;
+import com.basho.riak.client.operations.FetchObject;
 
+riakClient = RiakFactory.httpClient();
+Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
+FetchObject<IRiakObject> fetchObject = myBucket.fetch("TestKey");
+IRiakObject myObject = fetchObject.r(Quora.ONE).pr(Quora.ONE).execute();
+System.out.println(myObject.getValueAsString());
+```
