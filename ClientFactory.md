@@ -4,8 +4,10 @@
 import com.basho.riak.client.IRiakClient;
 import com.basho.riak.client.RiakFactory;    
 
-IRiakClient myHttpClient = RiakFactory.httpClient();
-IRiakClient myPbClient = RiakFactory.pbcClient();
+IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
+IRiakClient myHttpClient = RiakFactory.httpClient("http://172.16.1.34:8098/riak");
+IRiakClient myDefaultPbClient = RiakFactory.pbcClient();
+IRiakClient myPbClient = RiakFactory.pbcClient("172.16.1.34", 8087);
 ```
 
 ## HTTP or PB client with supplied configuration
