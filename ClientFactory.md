@@ -39,8 +39,10 @@ int maxConnections = 50;
 
 HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
 // See example above for client config options
-HTTPClientConfig myHttpClientConfig = HTTPClientConfig.defaults();
-myHttpClusterConfig.addHosts(myHttpClientConfig, "192.168.1.10:8098","192.168.1.11:8098","192.168.1.12:8098");
+HTTPClientConfig myHttpClientConfig = new HTTPClientConfig.Builder().withHost("172.16.1.34").build();
+HTTPClientConfig myHttpClientConfig2 = new HTTPClientConfig.Builder().withHost("172.16.1.35").build();
+myHttpClusterConfig.addClient(myHttpClientConfig);
+myHttpClusterConfig.addClient(myHttpClientConfig2);
 IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
 
 PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
