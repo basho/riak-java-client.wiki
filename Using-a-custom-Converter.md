@@ -110,10 +110,6 @@ import com.basho.riak.client.convert.NoKeySpecifedException;
 
 import static com.basho.riak.client.convert.KeyUtil.getKey;
 
-/**
- *
- * @author roach
- */
 public class KryoPersonConverter implements Converter<Person>
 {
 
