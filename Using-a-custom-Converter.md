@@ -27,19 +27,17 @@ public class App
         
         Bucket bucket = client.fetchBucket("PersonBucket").execute();
         
-        bucket.store("Brian Roach", p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
+        bucket.store(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
         
-        //p = new Person();
-        //p.setName("Brian Roach");
-        p = bucket.fetch("Brian Roach", Person.class).withConverter(new KryoPersonConverter("PersonBucket")).execute();
-        
+        p = new Person();
+        p.setName("Brian Roach");
+        p = bucket.fetch(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
         
         System.out.println(p.getName());
         System.out.println(p.getAddress());
         System.out.println(p.getPhone());
         
         client.shutdown();
-        
     }
 }
 ```
