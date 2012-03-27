@@ -37,6 +37,12 @@ import com.basho.riak.client.raw.pbc.PBClusterConfig;
 
 int maxConnections = 50;
 
+/* There is currently a bug in the <= 1.0.4 client in creating a HTTPClusterClient which
+ * causes the addHosts() method to not work correctly. Please use the method demonstrated below
+ * to add your hosts to the HTTPClusterConfig. This has been corrected in master
+ * and will be included in the upcoming 1.0.5 release 
+ */
+
 HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
 // See example above for client config options
 HTTPClientConfig myHttpClientConfig = new HTTPClientConfig.Builder().withHost("172.16.1.34").build();
