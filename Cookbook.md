@@ -2,3 +2,4 @@
 * [[Fetching data from Riak|Fetching-Data-from-Riak]]
 * [[Storing data in Riak|Storing-data-in-Riak]]
 * [[Creating and modifying buckets|Creating-and-modifying-buckets]]
+* [[Using a custom Converter to serailize & de-serialize domain objects|Using-a-custom-Converter]]
