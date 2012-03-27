@@ -27,6 +27,9 @@ public class App
         
         Bucket bucket = client.fetchBucket("PersonBucket").execute();
         
+        /* One shortcoming of the curent Conveter<T> Interface is that the bucket name is not passed
+         * in automatically. We will be improving this in the next release (1.0.5)
+         */
         bucket.store(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
         
         p = new Person();
