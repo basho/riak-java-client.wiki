@@ -115,6 +115,9 @@ public class KryoPersonConverter implements Converter<Person>
 
     private String bucket;
     
+    /* One shortcoming of the curent Conveter<T> Interface is that the bucket name is not passed
+     * in automatically. We will be improving this in the next release (1.0.5)
+     */
     public KryoPersonConverter(String bucket)
     {
         this.bucket = bucket;
