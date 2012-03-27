@@ -50,30 +50,36 @@ By using a cluster client (HTTPClusterClient or PBClusterClient) you would get n
 When you create either a HTTPClusterClient or a PBClusterClient you provide a list of Raik nodes. When performing an operation there's a Retrier object that is used by the Bucket object. The default Retrier tries an operation 3 times before reporting a failure. On each try, a different node is selected from the list of Riak nodes. 
 
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.RiakFactory; 
-import com.basho.riak.client.raw.http.HTTPClusterConfig;
-import com.basho.riak.client.raw.pbc.PBClusterConfig;
+public class App
+{
+    import com.basho.riak.client.IRiakClient;
+    import com.basho.riak.client.RiakFactory; 
+    import com.basho.riak.client.raw.http.HTTPClusterConfig;
+    import com.basho.riak.client.raw.pbc.PBClusterConfig;
 
-int maxConnections = 50;
+    public static void main(String[] args)
+    {
+        int maxConnections = 50;
 
-/* There is currently a bug in the <= 1.0.4 client in creating a HTTPClusterClient which
- * causes the addHosts() method to not work correctly. Please use the method demonstrated below
- * to add your hosts to the HTTPClusterConfig. This has been corrected in master
- * and will be included in the upcoming 1.0.5 release 
- */
+        /* There is currently a bug in the <= 1.0.4 client in creating a HTTPClusterClient which
+         * causes the addHosts() method to not work correctly. Please use the method demonstrated below
+         * to add your hosts to the HTTPClusterConfig. This has been corrected in master
+         * and will be included in the upcoming 1.0.5 release 
+         */
 
-HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
-// See example above for client config options
-HTTPClientConfig myHttpClientConfig = new HTTPClientConfig.Builder().withHost("172.16.1.34").build();
-HTTPClientConfig myHttpClientConfig2 = new HTTPClientConfig.Builder().withHost("172.16.1.35").build();
-myHttpClusterConfig.addClient(myHttpClientConfig);
-myHttpClusterConfig.addClient(myHttpClientConfig2);
-IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
+        HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
+        // See example above for client config options
+        HTTPClientConfig myHttpClientConfig = new HTTPClientConfig.Builder().withHost("172.16.1.34").build();
+        HTTPClientConfig myHttpClientConfig2 = new HTTPClientConfig.Builder().withHost("172.16.1.35").build();
+        myHttpClusterConfig.addClient(myHttpClientConfig);
+        myHttpClusterConfig.addClient(myHttpClientConfig2);
+        IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
 
-PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
-// See above examples for client config options
-PBClientConfig myPbClientConfig = PBClientConfig.defaults();
-myPbClusterConfig.addHosts(myPbClientConfig, "192.168.1.10","192.168.1.11","192.168.1.12");
-IRiakClient myPbClient = RiakFactory.newClient(myPbClusterConfig);
+        PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
+        // See above examples for client config options
+        PBClientConfig myPbClientConfig = PBClientConfig.defaults();
+        myPbClusterConfig.addHosts(myPbClientConfig, "192.168.1.10","192.168.1.11","192.168.1.12");
+        IRiakClient myPbClient = RiakFactory.newClient(myPbClusterConfig);
+    }
+}
 ```
