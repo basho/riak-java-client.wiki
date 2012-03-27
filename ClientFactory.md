@@ -1,30 +1,46 @@
 ## HTTP or PB Client with default settings
 
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.RiakFactory;    
+public class App
+{
+    import com.basho.riak.client.IRiakClient;
+    import com.basho.riak.client.RiakFactory;    
 
-IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
-IRiakClient myHttpClient = RiakFactory.httpClient("http://172.16.1.34:8098/riak");
-IRiakClient myDefaultPbClient = RiakFactory.pbcClient();
-IRiakClient myPbClient = RiakFactory.pbcClient("172.16.1.34", 8087);
+    public static void main(String[] args) throws RiakException
+    { 
+        // Riak HTTP client with defaults
+        IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
+        // Riak HTTP client using supplied URL
+        IRiakClient myHttpClient = RiakFactory.httpClient("http://172.16.1.34:8098/riak");
+        // Riak Protocol Buffers client with defaults
+        IRiakClient myDefaultPbClient = RiakFactory.pbcClient();
+        // Riak Protocol Buffers client with supplied IP and Port
+        IRiakClient myPbClient = RiakFactory.pbcClient("172.16.1.34", 8087);
+    }   
+}
 ```
 
 ## HTTP or PB client with supplied configuration
 
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.RiakFactory; 
-import com.basho.riak.client.raw.http.HTTPClientConfig;
-import com.basho.riak.client.raw.pbc.PBClientConfig;
+public class App
+{
+    import com.basho.riak.client.IRiakClient;
+    import com.basho.riak.client.RiakFactory; 
+    import com.basho.riak.client.raw.http.HTTPClientConfig;
+    import com.basho.riak.client.raw.pbc.PBClientConfig;
 
-// See Javadoc for HTTPClientConfig.Builder for all options
-HTTPClientConfig cc = HTTPClientConfig.Builder().withPort(8088).withMaxConnections(20).build();
-IRiakClient myHttpClient = RiakFactory.newClient(cc);
+    public static void main(String[] args)
+    {
+        // See Javadoc for HTTPClientConfig.Builder for all options
+        HTTPClientConfig cc = HTTPClientConfig.Builder().withPort(8088).withMaxConnections(20).build();
+        IRiakClient myHttpClient = RiakFactory.newClient(cc);
 
-// see Javadoc for PBClientConfig.Builder for all options
-PBClientConfig pbcc = PBClientConfig.Builder().withConnectionTimeoutMillis(30000).withHost("192.168.1.22").build();
-IRiakClient myPbClient = RiakFactory.newClient(pbcc);
+        // see Javadoc for PBClientConfig.Builder for all options
+        PBClientConfig pbcc = PBClientConfig.Builder().withConnectionTimeoutMillis(30000).withHost("192.168.1.22").build();
+        IRiakClient myPbClient = RiakFactory.newClient(pbcc);
+    }
+}
 ```
 
 ## HTTP or PB cluster client
