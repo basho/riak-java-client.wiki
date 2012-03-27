@@ -52,6 +52,7 @@ import com.basho.riak.client.convert.RiakKey;
 public class Person
 {
     
+    // The @RiakKey annotation marks the field you want to use as the Key in Riak
     @RiakKey private String name;
     
     private String address;
