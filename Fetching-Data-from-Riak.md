@@ -1,16 +1,23 @@
 ## Basic Fetch, data returned as String
 
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.IRiakObject;
-import com.basho.riak.client.RiakException;
-import com.basho.riak.client.RiakFactory;
-import com.basho.riak.client.bucket.Bucket;
+public class App
+{
+    import com.basho.riak.client.IRiakClient;
+    import com.basho.riak.client.IRiakObject;
+    import com.basho.riak.client.RiakException;
+    import com.basho.riak.client.RiakFactory;
+    import com.basho.riak.client.bucket.Bucket;
 
-riakClient = RiakFactory.httpClient();
-Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
-IRiakObject myObject = myBucket.fetch("TestKey").execute();
-System.out.println(myObject.getValueAsString());
+    public static void main(String[] args)
+    {
+        riakClient = RiakFactory.httpClient();
+        Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
+        IRiakObject myObject = myBucket.fetch("TestKey").execute();
+        // note that getValueAsString() will return null here if there's no value in Riak
+        System.out.println(myObject.getValueAsString());
+    }
+}
 ```
 
 ## Fetch JSON data, map to POJO
