@@ -25,7 +25,8 @@ public class App
 ```java
 public class App
 {
-    class Pojo {
+    class Pojo 
+    {
         public String foo;
         public String bar;
         public int foobar;
