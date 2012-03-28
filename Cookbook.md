@@ -1,4 +1,3 @@
-
 This Cookbook is intended to assist new developers using the Riak Java client by providing complete code examples. 
 
 All of the examples are currently based on the 1.0.4 release of the client. The easiest way to incorporate this into your own project is via maven:
@@ -13,7 +12,7 @@ All of the examples are currently based on the 1.0.4 release of the client. The 
   ...
 </dependencies>
 ```
-
+## Examples
 * [[Obtaining an instance of a client with the RiakFactory|ClientFactory]]
 * [[Fetching data from Riak|Fetching-Data-from-Riak]]
 * [[Storing data in Riak|Storing-data-in-Riak]]
