@@ -44,6 +44,9 @@ public class App
         // see Javadoc for PBClientConfig.Builder for all options
         PBClientConfig pbcc = PBClientConfig.Builder().withConnectionTimeoutMillis(30000).withHost("192.168.1.22").build();
         IRiakClient myPbClient = RiakFactory.newClient(pbcc);
+
+        myHttpClient.shutdown();
+        myPbClient.shutdown();
     }
 }
 ```
@@ -85,6 +88,9 @@ public class App
         PBClientConfig myPbClientConfig = PBClientConfig.defaults();
         myPbClusterConfig.addHosts(myPbClientConfig, "192.168.1.10","192.168.1.11","192.168.1.12");
         IRiakClient myPbClient = RiakFactory.newClient(myPbClusterConfig);
+
+        myHttpClient.shutdown();
+        myPbClient.shutdown();
     }
 }
 ```
