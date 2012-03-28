@@ -4,7 +4,9 @@
 public class App
 {
     import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.RiakFactory;    
+    import com.basho.riak.client.RiakFactory;
+    import com.basho.riak.client.RiakException;
+
 
     public static void main(String[] args) throws RiakException
     { 
@@ -34,8 +36,10 @@ public class App
     import com.basho.riak.client.RiakFactory; 
     import com.basho.riak.client.raw.http.HTTPClientConfig;
     import com.basho.riak.client.raw.pbc.PBClientConfig;
+    import com.basho.riak.client.RiakException;
 
-    public static void main(String[] args)
+
+    public static void main(String[] args) throws RiakException
     {
         // See Javadoc for HTTPClientConfig.Builder for all options
         HTTPClientConfig cc = HTTPClientConfig.Builder().withPort(8088).withMaxConnections(20).build();
@@ -64,8 +68,10 @@ public class App
     import com.basho.riak.client.RiakFactory; 
     import com.basho.riak.client.raw.http.HTTPClusterConfig;
     import com.basho.riak.client.raw.pbc.PBClusterConfig;
+    import com.basho.riak.client.RiakException;
 
-    public static void main(String[] args)
+
+    public static void main(String[] args) throws RiakException
     {
         int maxConnections = 50;
 
