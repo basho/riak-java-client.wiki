@@ -9,7 +9,7 @@ public class App
     import com.basho.riak.client.RiakFactory;
     import com.basho.riak.client.bucket.Bucket;
 
-    public static void main(String[] args)
+    public static void main(String[] args) throws RiakException
     {
         riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
@@ -40,7 +40,7 @@ public class App
     import com.basho.riak.client.RiakFactory;
     import com.basho.riak.client.bucket.Bucket;
 
-    public static void main(String[] args)
+    public static void main(String[] args) throws RiakException
     {
         riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
@@ -64,7 +64,7 @@ public class App
     import com.basho.riak.client.cap.Quora;
     import com.basho.riak.client.operations.FetchObject;
 
-    public static void main(String[] args)
+    public static void main(String[] args) throws RiakException
     {
         riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
