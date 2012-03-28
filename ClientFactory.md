@@ -16,6 +16,11 @@ public class App
         IRiakClient myDefaultPbClient = RiakFactory.pbcClient();
         // Riak Protocol Buffers client with supplied IP and Port
         IRiakClient myPbClient = RiakFactory.pbcClient("172.16.1.34", 8087);
+
+        myDefaultHttpClient.shutdown();
+        myHttpClient.shutdown();
+        myDefaultPbClient.shutdown();
+        myPbClient.shutdown();
     }   
 }
 ```
