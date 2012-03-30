@@ -86,13 +86,15 @@ public class App
         HTTPClientConfig myHttpClientConfig2 = new HTTPClientConfig.Builder().withHost("172.16.1.35").build();
         myHttpClusterConfig.addClient(myHttpClientConfig);
         myHttpClusterConfig.addClient(myHttpClientConfig2);
-        IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
 
         // That bug has been fixed in 1.0.5 - use the following in >= 1.0.5
-        HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
+        myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
         // See example above for client config options
         HTTPClientConfig myHttpClientConfig3 = HTTPClientConfig.defaults();
         myHttpClusterConfig.addHosts(myHttpClientConfig3, "192.168.1.10","192.168.1.11","192.168.1.12");
+
+        IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
+
 
         PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
         // See above examples for client config options
