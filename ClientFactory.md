@@ -77,8 +77,7 @@ public class App
 
         /* There is currently a bug in the <= 1.0.4 client in creating a HTTPClusterClient which
          * causes the addHosts() method to not work correctly. Please use the method demonstrated below
-         * to add your hosts to the HTTPClusterConfig. This has been corrected in master
-         * and will be included in the upcoming 1.0.5 release 
+         * to add your hosts to the HTTPClusterConfig. 
          */
 
         HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
@@ -88,6 +87,12 @@ public class App
         myHttpClusterConfig.addClient(myHttpClientConfig);
         myHttpClusterConfig.addClient(myHttpClientConfig2);
         IRiakClient myHttpClient = RiakFactory.newClient(myHttpClusterConfig);
+
+        // That bug has been fixed in 1.0.5 - use the following in >= 1.0.5
+        HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
+        // See example above for client config options
+        HTTPClientConfig myHttpClientConfig3 = HTTPClientConfig.defaults();
+        myHttpClusterConfig.addHosts(myHttpClientConfig3, "192.168.1.10","192.168.1.11","192.168.1.12");
 
         PBClusterConfig myPbClusterConfig = new PBClusterConfig(maxConnections);
         // See above examples for client config options
