@@ -77,7 +77,7 @@ public class App
 
         /* There is currently a bug in the <= 1.0.4 client in creating a HTTPClusterClient which
          * causes the addHosts() method to not work correctly. Please use the method demonstrated below
-         * to add your hosts to the HTTPClusterConfig. 
+         * to add your hosts to the HTTPClusterConfig or upgrade to 1.0.5 +
          */
 
         HTTPClusterConfig myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
@@ -86,8 +86,13 @@ public class App
         HTTPClientConfig myHttpClientConfig2 = new HTTPClientConfig.Builder().withHost("172.16.1.35").build();
         myHttpClusterConfig.addClient(myHttpClientConfig);
         myHttpClusterConfig.addClient(myHttpClientConfig2);
+        /*******************************************************************/
 
-        // That bug has been fixed in 1.0.5 - use the following in >= 1.0.5
+
+        /* 
+         * That bug has been fixed in 1.0.5 - use the following in >= 1.0.5
+         * for adding hosts to a HTTPClusterClient
+         */
         myHttpClusterConfig = new HTTPClusterConfig(maxConnections);
         // See example above for client config options
         HTTPClientConfig myHttpClientConfig3 = HTTPClientConfig.defaults();
