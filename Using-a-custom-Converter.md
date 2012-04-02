@@ -194,10 +194,6 @@ import com.basho.riak.client.bucket.Bucket;
 import com.basho.riak.client.query.indexes.BinIndex;
 import java.util.List;
 
-/**
- * Hello world!
- *
- */
 public class App 
 {
     public static void main( String[] args ) throws RiakException
@@ -232,7 +228,7 @@ public class App
 }
 ```
 
-Person.java
+###Person.java
 ```java
 import com.basho.riak.client.RiakLink;
 import com.basho.riak.client.convert.RiakIndex;
@@ -336,7 +332,7 @@ public class Person
 }
 ```
 
-KryoPersonConverter.java
+###KryoPersonConverter.java
 ```java
 import com.basho.riak.client.RiakLink;
 import java.util.Collection;
@@ -410,7 +406,6 @@ public class KryoPersonConverter implements Converter<Person>
 
     public Person toDomain(IRiakObject riakObject) throws ConversionException
     {
-        //throw new UnsupportedOperationException("Not supported yet.");
         
         if (riakObject == null)
             return null;
