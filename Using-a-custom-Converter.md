@@ -4,6 +4,8 @@ When storing data in or retrieving data from Riak, a Converter is used to serial
 
 If you wanted to use a different serialization library, a custom Converter would be required. Let's look at how you would write a Converter to use the popular Kryo serialization library to serialize and deserialize your objects.
 
+[Example #1: The Basic Converter](#example1)
+[Example #2: Converter that supports links, metadata, and Secondary Indexes](#example2)
 To build and run these examples you'll need to include both the kryo and riak-client libraries. The easiest way to accomplish this is via Maven:
 
 ```xml
@@ -21,6 +23,7 @@ To build and run these examples you'll need to include both the kryo and riak-cl
 </dependencies>
 ```
 
+<a name="example1"/>
 ## Example #1: The basic converter
 
 Note this example is _very_ basic. We're just covering the use of Kryo in a Converter. In this example any links, user metadata, indexes, etc. would be lost in translation. We'll cover that in the next example.
@@ -180,7 +183,7 @@ public class KryoPersonConverter implements Converter<Person>
     
 }
 ```
-
+<a name="example2"/>
 ## Example #2: Converter with secondary indexes, links, and user metadata
 
 This Converter preserves all the Riak data when reading/writing. This example also demonstrates how to use [Secondary Indexes (2i)](http://wiki.basho.com/Secondary-Indexes.html) with your serialized objects.
