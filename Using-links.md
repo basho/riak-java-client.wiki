@@ -43,6 +43,16 @@ public class App
         {
              System.out.println(link.getBucket() + " " + link.getKey() + " " + link.getTag());
         }
+
+        client.shutdown();
     }
 }
 ```
+
+## Link Walking
+
+Link walking is a feature in Riak that allows link traversal to be performed in a single operation with the objects you are interested in returned to you. For complete details see the [linkwalking documentation](http://wiki.basho.com/Links-and-Link-Walking.html)
+
+**NOTE:** Link walking is a REST only operation as far as Riak’s interfaces are concerned. Link Walking in the protocol buffers Java client is a hack that issues two m/r jobs to the protocol buffers interface (the first constructs the inputs to the second by walking the links, the second returns the data). It is included to provide parity between the interfaces but should perform similarly to the REST link walking interface.
+
+_(coming soon)_
