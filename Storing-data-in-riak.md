@@ -14,7 +14,7 @@ public class App
         String myData = "This is my data";
         riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
-        myObject = myBucket.store("TestKey", myData).execute();
+        myBucket.store("TestKey", myData).execute();
         riakClient.shutdown();
     }
 }
