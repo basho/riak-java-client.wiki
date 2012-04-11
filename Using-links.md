@@ -41,7 +41,7 @@ public class App
         myObject = b.fetch("user_1234").execute();
         for (RiakLink link : myObject.getLinks())
         {
-             System.out.println(link.getBucket() + " " + link.getKey());
+             System.out.println(link.getBucket() + " " + link.getKey() + " " + link.getTag());
         }
     }
 }
