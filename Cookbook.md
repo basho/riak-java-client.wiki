@@ -18,4 +18,5 @@ All of the examples are currently based on the 1.0.4 release of the client. The 
 * [[Storing data in Riak|Storing-data-in-Riak]]
 * [[Creating and modifying buckets|Creating-and-modifying-buckets]]
 * [[Using a custom Converter to serailize & de-serialize domain objects|Using-a-custom-Converter]]
+* [[Using Links|Using-links]]
 * [[TODO: You can help!|TODO]]
