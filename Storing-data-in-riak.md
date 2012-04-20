@@ -1,6 +1,8 @@
 ## First, a word or two about Riak, CAP Theorem and eventual consistency.
 
-Unless you're already familiar with CAP Theorem and eventual consistency, taking the time to read through at least [The Riak Fast Track](http://wiki.basho.com/The-Riak-Fast-Track.html) would be well worth your while. It's ok, we'll wait.
+Unless you're already familiar with CAP Theorem and eventual consistency, taking the time to read through at least [The Riak Fast Track](http://wiki.basho.com/The-Riak-Fast-Track.html) would be well worth your while. 
+
+It's ok, we'll wait.
 
 Ok! Now that you've read through that and understand that Riak is a system that favors AP with eventual C, this might make some sense to you. 
 
