@@ -107,7 +107,7 @@ public class App
 <a name="advanced"/>
 ## Eventual Consistency; Resolvers, Mutators, and Converters
 
-In a real environment, you're going to configure your buckets to allow siblings and write the code that deals with them. There are three Interfaces you're going to be using:
+In most environments, you're going to configure your buckets to allow siblings and write the code that deals with them. There are three Interfaces you're going to be using:
 
 * [ConflictResolver&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/ConflictResolver.html)<BR>
     This Interface is used to resolve sibling records returned by Riak
@@ -116,3 +116,6 @@ In a real environment, you're going to configure your buckets to allow siblings 
 * [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
     This interface is used to serialize/deserialize data to/from Riak
 
+One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other data stores. The most important difference being: **the only safe way to modify data in Riak is to encapsulate the logic that does so in a Mutation object.** The following diagram outlines the anatomy of the StoreObject:
+
+![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store.png)
