@@ -12,8 +12,16 @@ In Riak data is stored in buckets. Those buckets have a number of options and tu
 
 If you have any type of contention where multiple threads or processes are doing read/modify/write operations on those key/values, you are likely to lose writes if the operations interleave. One will overwrite the other. 
 
-With that in mind, the following basic examples illustrate using Riak with the default bucket options and just storing data. 
+With that in mind, the following basic examples illustrate using Riak with the default bucket options and just storing some data. 
 
+[Basic Example #1: Store a String](#basicexample1)<br>
+[Basic Example #2: Store a POJO](#basicexample2)<br>
+[Basic Example #3: Changing query parameters](#basicexample2)<br>
+
+
+
+
+<a name="basicexample1"/>
 ## Basic Store, data is a String
 
 ```java
@@ -35,7 +43,7 @@ public class App
     }
 }
 ```
-
+<a name="basicexample2"/>
 ## Store POJO (serialized to JSON)
 
 ```java
@@ -69,6 +77,7 @@ public class App
     }
 }
 ```
+<a name="basicexample3"/>
 ## Store data, changing query parameters for just this request
 ```java
 public class App
