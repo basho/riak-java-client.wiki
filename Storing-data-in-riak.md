@@ -117,10 +117,8 @@ In most environments, you're going to configure your buckets to allow siblings a
 * [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
     This interface is used to serialize/deserialize data to/from Riak
 
-One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other data stores. The most important difference being: **the only safe way to modify data in Riak is to encapsulate the logic that does so in a Mutation object.** The following diagram outlines the anatomy of the StoreObject:
+One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other data stores. The following diagram outlines the anatomy of the StoreObject:
 
 ![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store.png)
-
-As you can see, there's a bit of complexity here, and a bit of clunkyness especially with the fact that you must pass an instance of your object to the Bucket.store() method even though this will be discarded. Also note that if you've already fetched an object from Riak ... there's not an easy way to simply modify that and then store it without risking losing a write as described in the opening summary at the top of this document. A future version of the Riak Java client is going to change this approach and address these issues.
 
 _(more to come)_
