@@ -121,4 +121,4 @@ One thing worth noting is that the current IRiakClient and its various interface
 
 ![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store.png)
 
-As you can see, there's a bit of complexity here. It is very likely that a future version of the Riak Java client is going to change this approach.
+As you can see, there's a bit of complexity here, and a bit of clunkyness especially with the fact that you must pass an instance of your object to the Bucket.store() method even though this will be discarded. Also note that if you've already fetched an object from Riak ... there's not an easy way to simply modify that and then store it without risking losing a write as described in the opening summary at the top of this document. A future version of the Riak Java client is going to change this approach and address these issues.
