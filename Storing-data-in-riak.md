@@ -18,7 +18,7 @@ With that in mind, the following basic examples illustrate using Riak with the d
 [Basic Example #2: Store a POJO](#basicexample2)<br>
 [Basic Example #3: Changing query parameters](#basicexample2)<br>
 
-
+For a more detailed example of how you would store data in Riak in a real environment, jump down to the [Advanced Examples](#advanced) section. 
 
 
 <a name="basicexample1"/>
@@ -103,3 +103,9 @@ public class App
     }
 }
 ```
+
+<a name="advanced"/>
+## Eventual Consistency; Converters, Mutators, and Resolvers
+
+In a real environment, you're going to configure your buckets to allow siblings and write the code that deals with them. There are three Interfaces you're going to be using:
+[ConflictResolver<T>](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/ConflictResolver.html)
