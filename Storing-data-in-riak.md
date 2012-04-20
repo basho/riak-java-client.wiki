@@ -105,6 +105,7 @@ public class App
 ```
 
 <a name="advanced"/>
+# The Hard way
 ## Eventual Consistency; Resolvers, Mutators, and Converters
 
 In most environments, you're going to configure your buckets to allow siblings and write the code that deals with them. There are three Interfaces you're going to be using:
