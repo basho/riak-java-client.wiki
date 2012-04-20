@@ -103,9 +103,9 @@ public class App
     }
 }
 ```
-
+<hr>
 <a name="advanced"/>
-# The Hard way
+# The Hard Way
 ## Eventual Consistency; Resolvers, Mutators, and Converters
 
 In most environments, you're going to configure your buckets to allow siblings and write the code that deals with them. There are three Interfaces you're going to be using:
@@ -120,3 +120,5 @@ In most environments, you're going to configure your buckets to allow siblings a
 One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other data stores. The most important difference being: **the only safe way to modify data in Riak is to encapsulate the logic that does so in a Mutation object.** The following diagram outlines the anatomy of the StoreObject:
 
 ![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store.png)
+
+As you can see, there's a bit of complexity here. It is very likely that a future version of the Riak Java client is going to change this approach.
