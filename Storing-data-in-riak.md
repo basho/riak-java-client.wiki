@@ -1,3 +1,16 @@
+
+## First, a word or two about Riak, CAP Theorem and eventual consistency.
+
+Unless you're already familiar with CAP Theorem and eventual consistency, taking the time to read through at least [The Riak Fast Track](http://wiki.basho.com/The-Riak-Fast-Track.html) would be well worth your while. It's ok, we'll wait.
+
+Ok! Now that you've read through that and understand that Riak is a system that favors AP with eventual C, this might make some sense to you. 
+
+## Storing data in Riak with the Java clientwww.. 
+
+In Riak data is stored in buckets. Those buckets have a number of options and tunable parameters, one of which is whether or not to allow sibling records. By default, a bucket does **not** allow sibling creation. The Riak Java client is somewhat built around this in that at the most basic level, you can simply say "store this data using this key" and anything that is currently in Riak referenced by that key will be overwritten. There are, however, some issues with attempting to do that. If you have any type of contention where multiple threads or processes are doing read/modify/write operations on those key/values, you are likely to lose writes if the operations interleave. One will overwrite the other. 
+
+With that in mind, the following basic examples illustrate using Riak with the default bucket options and just storing data. 
+
 ## Basic Store, data is a String
 
 ```java
