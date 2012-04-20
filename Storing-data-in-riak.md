@@ -105,7 +105,14 @@ public class App
 ```
 
 <a name="advanced"/>
-## Eventual Consistency; Converters, Mutators, and Resolvers
+## Eventual Consistency; Resolvers, Mutators, and Converters
 
 In a real environment, you're going to configure your buckets to allow siblings and write the code that deals with them. There are three Interfaces you're going to be using:
-[ConflictResolver<T>](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/ConflictResolver.html)
+
+* [ConflictResolver&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/ConflictResolver.html)<BR>
+    This Interface is used to resolve sibling records returned by Riak
+* [Mutation&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/Mutation.html)<br>
+    This interface is used to modify an object in Riak
+* [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
+    This interface is used to serialize/deserialize data to/from Riak
+
