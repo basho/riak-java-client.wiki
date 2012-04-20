@@ -24,6 +24,8 @@ With that in mind, the following basic examples illustrate using Riak with the d
 <a name="basicexample1"/>
 ## Basic Store, data is a String
 
+Using the Bucket.store(String, String) method, your String is stored in Riak as bytes representing UTF-8 text
+
 ```java
 public class App
 {
@@ -45,7 +47,7 @@ public class App
 ```
 <a name="basicexample2"/>
 ## Store POJO (serialized to JSON)
-
+By passing a POJO to the Bucket.store(String, T) method, your POJO is serialized to JSON using the Jackson library and stored in Riak as UTF-8 text.
 ```java
 public class App
 {
@@ -79,6 +81,7 @@ public class App
 ```
 <a name="basicexample3"/>
 ## Store data, changing query parameters for just this request
+To override the default parameters in the Bucket, you can specify them prior to calling the execute() method. 
 ```java
 public class App
 {
