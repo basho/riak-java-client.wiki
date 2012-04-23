@@ -16,7 +16,7 @@ With that in mind, the following basic examples illustrate using Riak with the d
 
 [Basic Example #1: Store a String](#basicexample1)<br>
 [Basic Example #2: Store a POJO](#basicexample2)<br>
-[Basic Example #3: Changing query parameters](#basicexample2)<br>
+[Basic Example #3: Changing query parameters](#basicexample3)<br>
 
 For a more detailed example of how you would store data in Riak in a real environment, jump down to the [Advanced Examples](#advanced) section. 
 
