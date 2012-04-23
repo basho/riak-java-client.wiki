@@ -10,7 +10,7 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 
 In Riak data is stored in buckets. Those buckets have a number of options and tunable parameters, one of which is whether or not to allow sibling records. By default, a bucket does **not** allow sibling creation. The Riak Java client is somewhat built around this in that at the most basic level, you can simply say "fetch the data associated with this key" and the single object that is currently in Riak referenced by that key will be returned.
 
-This of course may not reflect the use of Riak where your application is doing a typical read/modify/write cycle. We'll discuss that in the advanced section below.
+This of course may not reflect the use of Riak where your application is doing a typical read/modify/write cycle and you have multiple threads or instances of your application causing concurrency. We'll discuss that in the advanced section below.
 
 With that in mind, the following basic examples show how you can retrieve data from Riak.
 
