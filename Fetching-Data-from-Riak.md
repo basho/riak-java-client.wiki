@@ -6,6 +6,14 @@ It's ok, we'll wait.
 
 Ok! Now that you've read through that and understand that Riak is a system that favors AP with eventual C, this might make some sense to you. 
 
+## Important note: _Houston, we have a problem_
+
+I'm putting this first because it's rather important. With the current Java client, there's a small problem in that if you're wanting to do a read/modify/write cycle ... **_you probably do not want to fetch data using the methods described on this page_**. 
+
+The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it before that is inefficient as well as having the possibility of a race condition where the version of the data you currently have from your fetch isn't the current data stored in Riak (a write operation could have occurred between the two fetches). This creates a condition where if your logic to modify the existing data depends on the existing data ... it will need to be reapplied via a Mutation object. 
+
+If you are only wanting the _read_ data from Riak then these examples will show you how.
+
 ## Fetching data in Riak with the Java client. 
 
 In Riak data is stored in buckets. Those buckets have a number of options and tunable parameters, one of which is whether or not to allow sibling records. By default, a bucket does **not** allow sibling creation. The Riak Java client is somewhat built around this in that at the most basic level, you can simply say "fetch the data associated with this key" and the single object that is currently in Riak referenced by that key will be returned.
