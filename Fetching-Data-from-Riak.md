@@ -14,6 +14,8 @@ The current Java client design causes a store operation to first fetch the data 
 
 If you are only wanting the _read_ data from Riak then these examples will show you how. If you're interested in read/modify/write cycles as described above, the linked page on storing data is actually what you want. 
 
+This is something that will most likely be addressed in a future version of the Java client. 
+
 ## Fetching data in Riak with the Java client. 
 
 In Riak data is stored in buckets. Those buckets have a number of options and tunable parameters, one of which is whether or not to allow sibling records. By default, a bucket does **not** allow sibling creation. The Riak Java client is somewhat built around this in that at the most basic level, you can simply say "fetch the data associated with this key" and the single object that is currently in Riak referenced by that key will be returned.
@@ -121,3 +123,7 @@ In most environments, you're going to configure your buckets to allow siblings a
     This Interface is used to resolve sibling records returned by Riak
 * [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
     This interface is used to serialize/deserialize data to/from Riak
+
+Here's the anatomy of making a fetch request using the Bucket interface:
+
+![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch.png)
