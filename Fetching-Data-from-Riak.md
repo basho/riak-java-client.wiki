@@ -127,3 +127,5 @@ In most environments, you're going to configure your buckets to allow siblings a
 Here's the anatomy of making a fetch request using the Bucket interface:
 
 ![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch.png)
+
+_(More to come - the cookbook is a work in progress)_
