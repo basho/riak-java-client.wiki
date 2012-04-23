@@ -8,13 +8,15 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 
 ## Important note: _Houston, we have a problem_
 
-I'm putting this first because it's rather important. With the current Java client, there's a small problem in that if you're wanting to do a read/modify/write cycle ... **_you probably do not want to fetch data using the methods described on this page_** 
+I'm putting this first even though it'll touch on classes we haven't discussed yet because it's rather important. With the current Java client, there's a small problem in that if you're wanting to do a read/modify/write cycle ... **_you probably do not want to fetch data using the methods described on this page_** 
 
-The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it before that is inefficient as well as having the possibility of a condition where the version of the data you currently have from your fetch isn't the current data stored in Riak (one or more write operations could have occurred between the two fetches). This creates a condition where you now have "stale" data and the default Mutation is going to overwrite whatever is actually in Riak with what you have.
+The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it before that is inefficient as well as having the possibility of a condition where the version of the data you currently have from your fetch isn't the current data stored in Riak (one or more write operations could have occurred between the two fetches). This creates a condition where you now have "stale" data and the default Mutation combined with the default Converter is going to overwrite whatever is actually in Riak with what you have. The solution is to write your own Mutation and _only_ modify data in that class.
+
+There _is_ a way to avoid this by dealing exclusively with the IRiakObject class and foregoing having the FetchObject convert to and from your Pojo for you. You still have the problem where there is an unnecessary fetch operation performed when you call StoreObject.execute() but you will not miss interleaved writes because the vector clock is not lost from your fetch (it's contained in the IRiakObject you fetched and will be used when the data is stored to Riak); instead a sibling would be created.   
 
 If you are only wanting the _read_ data from Riak then these examples will show you how. If you're interested in read/modify/write cycles as described above, the linked page on storing data is actually what you want. 
 
-This is something that will most likely be addressed in a future version of the Java client. 
+This is something that will be addressed in a future version of the Java client. 
 
 ## Fetching data in Riak with the Java client. 
 
