@@ -12,7 +12,7 @@ I'm putting this first because it's rather important. With the current Java clie
 
 The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it before that is inefficient as well as having the possibility of a race condition where the version of the data you currently have from your fetch isn't the current data stored in Riak (a write operation could have occurred between the two fetches). This creates a condition where if your logic to modify the existing data depends on the existing data ... it will need to be reapplied via a Mutation object. 
 
-If you are only wanting the _read_ data from Riak then these examples will show you how.
+If you are only wanting the _read_ data from Riak then these examples will show you how. If you're interested in read/modify/write cycles as described above, the linked page on storing data is actually what you want. 
 
 ## Fetching data in Riak with the Java client. 
 
