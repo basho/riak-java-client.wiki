@@ -1,3 +1,24 @@
+## First, a word or two about Riak, CAP Theorem and eventual consistency.
+
+Unless you're already familiar with CAP Theorem and eventual consistency, taking the time to read through at least [The Riak Fast Track](http://wiki.basho.com/The-Riak-Fast-Track.html) would be well worth your while. 
+
+It's ok, we'll wait.
+
+Ok! Now that you've read through that and understand that Riak is a system that favors AP with eventual C, this might make some sense to you. 
+
+## Fetching data in Riak with the Java client. 
+
+In Riak data is stored in buckets. Those buckets have a number of options and tunable parameters, one of which is whether or not to allow sibling records. By default, a bucket does **not** allow sibling creation. The Riak Java client is somewhat built around this in that at the most basic level, you can simply say "fetch the data associated with this key" and the single object that is currently in Riak referenced by that key will be returned.
+
+This of course may not reflect the use of Riak where your application is doing a typical read/modify/write cycle. We'll discuss that in the advanced section below.
+
+With that in mind, the following basic examples show how you can retrieve data from Riak.
+
+[Basic Example #1: Fetch data as a String](#basicexample1)<br>
+[Basic Example #2: Fetch JSON data, map to POJO](#basicexample2)<br>
+[Basic Example #3: Changing query parameters](#basicexample3)<br>
+ 
+<a name="basicexample1"/>
 ## Basic Fetch, data returned as String
 
 ```java
@@ -22,7 +43,10 @@ public class App
 }
 ```
 
+<a name="basicexample2"/>
 ## Fetch JSON data, map to POJO
+
+By default, the Riak Java client provides a default Converter (see the advanced section below for more on this) that will automatically map JSON stored in Riak to a POJO class you provide.
 
 ```java
 public class App
@@ -52,6 +76,7 @@ public class App
     }
 }
 ```
+<a name="basicexample3"/>
 ## Fetch data, changing query parameters for just this request
 ```java
 public class App
