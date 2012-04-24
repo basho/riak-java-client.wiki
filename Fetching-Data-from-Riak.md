@@ -127,7 +127,7 @@ In many environments, you're going to configure your buckets to allow siblings a
 * [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
     This interface is used to serialize/deserialize data to/from Riak
 
-Here's the anatomy of making a fetch request using the Bucket interface:
+Here's the anatomy of making a fetch request using the Bucket interface and the returned StoreObject:
 
 ![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch.png)
 
