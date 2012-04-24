@@ -30,7 +30,7 @@ With that in mind, the following basic examples show how you can retrieve data f
 [Basic Example #3: Changing query parameters](#basicexample3)<br>
  
 <a name="basicexample1"/>
-## Basic Fetch, data returned as String
+## Basic Fetch as a String
 
 ```java
 public class App
