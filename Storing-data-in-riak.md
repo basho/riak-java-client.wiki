@@ -117,7 +117,7 @@ In most environments, you're going to configure your buckets to allow siblings a
 * [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
     This interface is used to serialize/deserialize data to/from Riak
 
-One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other datastores' APIs. When using the above classes the current Java client design expects your entire read/modify/write cycle to be encapsulated entirely within the store operation. For more details see the [[Houston, we have a problem|Fetching-Data-from-Riak#wiki-houston]] section on the [[fetching data from Riak|Fetching-Data-from-Riak]] page. 
+One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other datastores' APIs. When using the above classes the current Java client design expects your entire read/modify/write cycle to be encapsulated entirely within the store operation. For more details see the [[Houston, we have a problem|Fetching-Data-from-Riak#wiki-houston]] section on the [[fetching data from Riak|Fetching-Data-from-Riak]] page. If you do not wish to completely encapsulate the read/modify/write inside the store operation, see [Storing data previously fetched and modified](#iriakobject) below.
 
 The following diagram outlines the anatomy of a read/modify/write cycle using the Bucket interface and the StoreObject it returns:
 
@@ -125,4 +125,7 @@ The following diagram outlines the anatomy of a read/modify/write cycle using th
 ### Figure 1
 ![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store-v1.png)
 
+
+<a name="iriakobject"/>
+## Storing data previously fetched and modified
 _(more to come)_
