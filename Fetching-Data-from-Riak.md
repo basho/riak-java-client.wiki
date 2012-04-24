@@ -129,6 +129,6 @@ In many environments, you're going to configure your buckets to allow siblings a
 
 Here's the anatomy of making a fetch request using the Bucket interface and the returned StoreObject:
 
-![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch.png)
+![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch-v1.png)
 
 _(More to come - the cookbook is a work in progress)_
