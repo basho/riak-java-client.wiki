@@ -137,7 +137,7 @@ There are three versions of fetch() available via the Bucket interface. The firs
 
 If you are only interested in reading data from Riak and having it deserialized to your own POJO, the second and third versions fit the bill. The second takes a (String) key and your POJO class (e.g. MyPojo.class) as arguments. The &lt;T&gt; Generic is inferred from this (see above), providing you with a StoreObject&lt;MyPojo&gt;. The third takes an instance of your POJO class with a String field annotated with @RiakKey which contains the key. Again, the &lt;T&gt; is inferred from this and you are returned a StoreObject&lt;MyPojo&gt;. 
 
-If you do not provide a ConflictResolver, an instance of DefaultResolver is provided. This is actually not really a resolver at all; it throws an exception if siblings are present. If you do not provide a Converter, the JSONConverter is provided. This Converter uses the Jackson JSON library to serialize/deserialize your POJO to/from JSON. The resulting JSON is stored in Riak as UTF-8 JSON. 
+If you do not provide a ConflictResolver, an instance of [DefaultResolver&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/DefaultResolver.html) is provided. This is actually not really a resolver at all; it throws an exception if siblings are present. If you do not provide a Converter, the [JSONConverter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/JSONConverter.html) is provided. This Converter uses the Jackson JSON library to serialize/deserialize your POJO to/from JSON. The resulting JSON is stored in Riak as UTF-8 JSON. 
 
 <a name="iriakobject"/>
 ## Fetch data with the intention of modifying it then storing it afterward
