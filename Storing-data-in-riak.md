@@ -119,6 +119,6 @@ In most environments, you're going to configure your buckets to allow siblings a
 
 One thing worth noting is that the current IRiakClient and its various interfaces aren't what you're likely used to if you've used other data stores. The following diagram outlines the anatomy of the StoreObject:
 
-![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store.png)
+![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store-v1.png)
 
 _(more to come)_
