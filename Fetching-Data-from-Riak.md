@@ -129,7 +129,7 @@ With that being said, there are two Interfaces you're going to be using:
 * [Converter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/Converter.html)<br>
     This interface is used to serialize/deserialize data to/from Riak
 
-Here's the anatomy of making a fetch request using the Bucket interface and the returned StoreObject:
+Here's the anatomy of making a fetch request using the Bucket interface and the returned FetchObject:
 
 <a name="figure1"/>
 ### Figure 1
