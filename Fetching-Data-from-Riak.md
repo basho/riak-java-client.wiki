@@ -120,9 +120,9 @@ public class App
 
 In many environments, you're going to configure your buckets to allow siblings and write the code that deals with them.
 
-If you haven't already, please read [Houston, we have a problem](#houston) above. If you are planning on fetching data from Riak with the intent of modifying it then storing it back in Riak you do not want to use the Converter class to serialize / deserialize your POJO inside the FetchObject, or possibly use the FetchObject at all. 
+If you haven't already, please read [Houston, we have a problem](#houston) above. If you are fetching data from Riak with the intent of modifying it then storing it back to Riak, you do not want to use the Converter class to serialize / deserialize your POJO inside the FetchObject (or possibly use the FetchObject at all). 
 
-There are two Interfaces you're going to be using:
+With that being said, there are two Interfaces you're going to be using:
 
 * [ConflictResolver&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/ConflictResolver.html)<BR>
     This Interface is used to resolve sibling records returned by Riak
@@ -144,7 +144,7 @@ If you do not provide a ConflictResolver, an instance of [DefaultResolver&lt;T&g
 <a name="iriakobject"/>
 ## Fetch data with the intention of modifying it then storing it afterward
 
-As noted in [Houston, we have a problem](#houston), if you want to do a read/modify/write cycle outside of the store operation, you need to forgo passing your own POJO class and use the Bucket.fetch() method that only takes a (String) key as an argument. This will return a FetchObject<IRiakObject> to you. You will still need to provide a ConflictResolver to resolve siblings as the default one provided simply throws an exception if siblings are present. When you call StoreObject.execute() an IRiakObject is returned to you which contains your data as a payload.
+As noted in [Houston, we have a problem](#houston), if you want to do a read/modify/write cycle outside of the store operation, you need to forgo passing your own POJO class and use the Bucket.fetch() method that only takes a (String) key as an argument. This will return a FetchObject&lt;IRiakObject&gt; to you. You will still need to provide a ConflictResolver to resolve siblings as the default one provided simply throws an exception if siblings are present. When you call StoreObject.execute() an IRiakObject is returned to you which contains your data as a payload.
 
 If you're storing JSON, you'll want to use the JSON library of your choice to deserialize the byte[] array held inside the IRiakObject, modify the data, then put it back in the IRiakObject. The same applies if you're using a different serialization library such as Kryo for example. 
 
