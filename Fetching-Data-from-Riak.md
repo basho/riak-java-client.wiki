@@ -11,9 +11,9 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 
 I'm putting this first even though it'll touch on classes we haven't discussed yet because it's rather important. With the current Java client, there's a small problem in that if you're wanting to do a read/modify/write cycle ... **_you probably do not want to fetch data using the methods described on this page_** 
 
-The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it yourself before that is inefficient as well as having the possibility of a condition where the version of the data you currently have from your fetch isn't the current data stored in Riak (one or more write operations could have occurred between the two fetches). This creates a condition where you now have "stale" data and the default Mutation combined with the default Converter along with the vector clock from that internal fetch is going to overwrite whatever is actually in Riak with what you have. The solution is to write your own Mutation and _only_ modify data in that class, encapsulating the entire read/modify/write cycle inside the store operation. Yes, that sounds backwards and is a bit to wrap your head around. See the page on storing data. 
+The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it yourself before that is inefficient as well as creating a possibility where the version of the data you currently have from your fetch isn't the current data stored in Riak (one or more write operations could have occurred between the two fetches). This is a condition where you now have "stale" data and the default Mutation combined with the default Converter along with the vector clock from that internal fetch is going to overwrite whatever is actually in Riak with what you have. The solution is to write your own Mutation and _only_ modify data in that class, encapsulating the entire read/modify/write cycle inside the store operation. Yes, that sounds backwards and is a bit to wrap your head around. See the page on storing data. 
 
-There _is_ a way to avoid this by dealing exclusively with the IRiakObject class and foregoing having the FetchObject (and StoreObject) convert to and from your Pojo for you. You still have the problem where there is an unnecessary fetch operation performed when you call StoreObject.execute() but you will not miss interleaved writes. This is because StoreObject deals with IRiakObjects passed to it differently providing a different Converter. The vector clock is not lost from your fetch (it's contained in the IRiakObject you fetched) and will be used when the data is stored to Riak; a sibling would be created rather than an overwrite occuring. This is covered below in the section fetch data with the intention of modifying it then storing it afterward (coming soon). If you are only wanting to _read_ data from Riak then these examples are also appropriate. 
+There _is_ a way to avoid this by dealing exclusively with the IRiakObject class and foregoing having the FetchObject (and StoreObject) convert to and from your Pojo for you. You still have the problem where there is an unnecessary fetch operation performed when you call StoreObject.execute() but you will not miss interleaved writes. This is because StoreObject deals with IRiakObjects passed to it differently providing a different Converter. The vector clock is not lost from your fetch (it's contained in the IRiakObject you fetched) and will be used when the data is stored to Riak; a sibling would be created rather than an overwrite occurring. This is covered below in the section [fetch data with the intention of modifying it then storing it afterward](#iriakobject) at the end. If you are only wanting to _read_ data from Riak then these examples are also appropriate. 
 
 This is something that will be addressed in a future version of the Java client. 
 
@@ -118,9 +118,11 @@ public class App
 # The Hard Way
 ## Eventual Consistency; Resolvers, and Converters
 
-If you haven't already, please read [Houston, we have a problem](#houston) above. If you are planning on fetching data from Riak with the intent of modifying it then storing it back in Riak, you don't want to do this. 
+In many environments, you're going to configure your buckets to allow siblings and write the code that deals with them.
 
-In many environments, you're going to configure your buckets to allow siblings and write the code that deals with them. There are two Interfaces you're going to be using:
+If you haven't already, please read [Houston, we have a problem](#houston) above. If you are planning on fetching data from Riak with the intent of modifying it then storing it back in Riak you do not want to use the Converter class to serialize / deserialize your POJO inside the FetchObject, or possibly use the FetchObject at all. 
+
+There are two Interfaces you're going to be using:
 
 * [ConflictResolver&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/ConflictResolver.html)<BR>
     This Interface is used to resolve sibling records returned by Riak
@@ -131,4 +133,12 @@ Here's the anatomy of making a fetch request using the Bucket interface and the 
 
 ![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch-v1.png)
 
+There are three versions of fetch() available via the Bucket interface. The first takes only a (String) key as an argument and returns an IRiakObject. If you wish to modify your data and then store it back to Riak, this is what you want to use. See the next section: [fetch data with the intention of modifying it then storing it afterward](#iriakobject).
+
+If you are only interested in reading data from Riak and having it deserialized to your own POJO, the second and third versions fit the bill. The second takes a (String) key and your POJO class (e.g. MyPojo.class) as arguments. The <T> Generic is inferred from this (see above), providing you with a StoreObject<MyPojo>. The third takes an instance of your POJO class with a String field annotated with @RiakKey which contains the key. Again, the <T> is inferred from this and you are returned a StoreObject<MyPojo>. 
+
+If you do not provide a ConflictResolver, an instance of DefaultResolver is provided. This is actually not really a resolver at all; it throws an exception if siblings are present. If you do not provide a Converter, the JSONConverter is provided. This Converter uses the Jackson JSON library to serialize/deserialize your POJO to/from JSON. The resulting JSON is stored in Riak as UTF-8 JSON. 
+
+<a name="iriakobject"/>
+## Fetch data with the intention of modifying it then storing it afterward
 _(More to come - the cookbook is a work in progress)_
