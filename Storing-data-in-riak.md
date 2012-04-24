@@ -136,6 +136,9 @@ The first two are only useful if you want to overwrite anything currently in Ria
 
 The second two are actually what you will most likely use if you are performing a read/modify/write cycle. As noted in [figure 1](#figure1) above, the interface is slightly clunky in that the object being passed in is going to be discarded when you supply the Mutation; it's only used to infer the type. The fourth version will extract the key from the object being passed in before doing so by referencing a String field annotated with @RiakKey.
 
+The following example is a "leader board" for various games. Imagine you were providing a service where game developers would have their games send you a score every time a player completed a game. You are required to store the top 5 scores for each game. We're going to rely on the default JSONConverter to serialize/deserialize our POJO to/from Riak.  
+
+
 <a name="iriakobject"/>
 ## Storing previously fetched and modified data
 _(more to come)_
