@@ -10,7 +10,7 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 
 In Riak data is stored in buckets. Those buckets have a number of options and tunable parameters, one of which is whether or not to allow sibling records. By default, a bucket does **not** allow sibling creation. The Riak Java client is somewhat built around this in that at the most basic level, you can simply say "store this data using this key" and anything that is currently in Riak referenced by that key will be overwritten. There are, however, some issues with attempting to do that. 
 
-If you have any type of contention where multiple threads or processes are doing read/modify/write operations on those key/values, you are likely to lose writes if the operations interleave. One will overwrite the other. 
+If you have any type of contention/concurrency where multiple threads or processes are doing read/modify/write operations on those key/values, you are likely to lose writes if the operations interleave. One will overwrite the other. At that point you need to enable siblings and deal with conflict resolution.  
 
 With that in mind, the following basic examples illustrate using Riak with the default bucket options and just storing some data. 
 
@@ -18,7 +18,7 @@ With that in mind, the following basic examples illustrate using Riak with the d
 [Basic Example #2: Store a POJO](#basicexample2)<br>
 [Basic Example #3: Changing query parameters](#basicexample3)<br>
 
-For a more detailed example of how you would store data in Riak in a real environment, jump down to the [Advanced Examples](#advanced) section. 
+For a more detailed example of how you would store data in Riak in an environment with concurrency, jump down to the [Advanced Examples](#advanced) section. 
 
 
 <a name="basicexample1"/>
