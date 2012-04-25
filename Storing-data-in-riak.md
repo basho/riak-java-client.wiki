@@ -299,6 +299,11 @@ import java.util.TreeSet;
 
 public final class GameLeaderboard
 {
+    /*
+     * The @RiakKey annotation allows the StoreObject to extract the key you wish to use
+     * from your POJO. If you're using the default JSONConverter, this is excluded
+     * from serialization
+     */
     @RiakKey private String gameName;
     private TreeSet<NameScorePair> scoreList = new TreeSet<NameScorePair>();
         
