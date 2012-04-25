@@ -133,7 +133,7 @@ Here's the anatomy of making a fetch request using the Bucket interface and the 
 
 <a name="figure1"/>
 ### Figure 1
-![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch-v1.png)
+![Riak fetch](http://dl.dropbox.com/u/74693818/RJC-fetch-v2.png)
 
 There are three versions of fetch() available via the Bucket interface. The first takes only a (String) key as an argument and returns a FetchObject&lt;IRiakObject&gt;. If you wish to modify your data and then store it back to Riak, this is what you want to use. See the next section: [fetch data with the intention of modifying it then storing it afterward](#iriakobject).
 
