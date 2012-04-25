@@ -415,7 +415,7 @@ public class NameScorePair implements Comparable<NameScorePair>
 <a name="iriakobject"/>
 ## Storing previously fetched and modified data
 
-As noted in [[Houston, we have a problem|Fetching-Data-from-Riak#wiki-houston]] section on the [[fetching data from Riak|Fetching-Data-from-Riak]] page, if you want to do a read/modify/write cycle outside of the store operation, you need to deal with IRiakObjects directly. We've shown how you would [[[fetch data with the intention of modifying it then storing it afterward|Fetching-Data-from-Riak#wiki-iriakobject]] so the example below extends that by showing how you would modify then store the data back to Riak. As noted in the example of fetching the data, the GameLeaderboardResolver needed to be modified, as well as the GameLeaderboard class itself.
+As noted in [[Houston, we have a problem|Fetching-Data-from-Riak#wiki-houston]] section on the [[fetching data from Riak|Fetching-Data-from-Riak]] page, if you want to do a read/modify/write cycle outside of the store operation, you need to deal with IRiakObjects directly. We've shown how you would [[fetch data with the intention of modifying it then storing it afterward|Fetching-Data-from-Riak#wiki-iriakobject]] so the example below extends that by showing how you would modify then store the data back to Riak. As noted in the example of fetching the data, the GameLeaderboardResolver needed to be modified, as well as the GameLeaderboard class itself.
 
 ### App.java
 ```java
