@@ -183,16 +183,19 @@ public class App
          */
         NameScorePair nsp = new NameScorePair("John", 1000);
         GameLeaderboardMutation glbm = new GameLeaderboardMutation(nsp);
-        /* Note that as mentioned in the cookbook, the GaneLeaderboard object 
+        /* Note that as mentioned in the cookbook, the GameLeaderboard object 
          * passed to Bucket.store() is discarded after the type is inferred 
          * and the key extracted - all modification is done by your Mutation
+         * 
+         * Note also that we're calling returnbody(true) in order to get
+         * the current data back
          */
-        b.store(new GameLeaderboard("SuperCoolGame"))
+        gl = b.store(new GameLeaderboard("SuperCoolGame"))
             .withMutator(glbm)
             .withResolver(new GameLeaderboardResolver())
+            .returnbody(true)
             .execute();
 
-        gl = b.fetch("SuperCoolGame", GameLeaderboard.class).execute();
         // Ouput the results!
         for ( NameScorePair n : gl.getScoreList())
         {
