@@ -361,7 +361,7 @@ As noted in [Houston, we have a problem](#houston), if you want to do a read/mod
 
 If you're storing JSON, you'll want to use the JSON library of your choice to deserialize the byte[] array held inside the IRiakObject, modify the data, then put it back in the IRiakObject. The same applies if you're using a different serialization library such as Kryo for example. Unfortunately you will also have to do the same in your ConflictResolver. 
 
-Below is an example of how to do this. We're still using the GameLeaderboard example objects from the examples above, but note that we have had to modify our GameLeaderboardResolver to deal with IRiakObjects.
+Below is an example of how to do this. We're still using the GameLeaderboard example objects from the examples above, but note that we have had to modify our GameLeaderboardResolver to deal with IRiakObjects. In addition, we've removed the @RiakKey notation as well as the gameName field from the GameLeaderboard object itself. This is because the client is no longer using it. 
 
 (For storing the modified IRiakObject back to Riak, please see [[Storing previously fetched and modified data|Storing-data-in-riak#wiki-iriakobject]])
 
