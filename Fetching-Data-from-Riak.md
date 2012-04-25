@@ -533,3 +533,69 @@ public final class GameLeaderboard
         
 }
 ```
+### NameScorePair.java
+```java
+
+public class NameScorePair implements Comparable<NameScorePair>
+{
+    private String name;
+    private int score;
+
+    // Required by Jackson for JSON serialization
+    public NameScorePair() {}
+        
+        
+    public NameScorePair(String name, int score)
+    {   
+        this.name = name; 
+        this.score = score;
+    }   
+        
+    public int compareTo(NameScorePair t)
+    {   
+        if (this.getScore() < t.getScore())
+            return -1;  
+        else if (this.getScore() > t.getScore())
+            return 1;   
+        else if (this.getName().equalsIgnoreCase(name))
+            return 0;   
+        else    
+            return -1;  
+    }   
+
+    @Override
+    public int hashCode()
+    {   
+        int hash = 3;
+        hash = 47 * hash + (this.name != null ? this.name.hashCode() : 0);
+        hash = 47 * hash + this.score;
+        return hash;
+    }   
+
+    @Override
+    public boolean equals(Object o)
+    {   
+        if (o == null)
+        {       
+            return false;
+        }       
+        else if (o instanceof NameScorePair)
+        {       
+            return ((name.equalsIgnoreCase(((NameScorePair)o).getName())) &&
+                (score == ((NameScorePair)o).getScore()));
+        }       
+        else    
+            return false;
+    }   
+        
+    public int getScore()
+    {   
+        return score;
+    }   
+        
+    public String getName()
+    {   
+        return name;
+    }   
+}
+```
