@@ -141,6 +141,69 @@ If you are only interested in reading data from Riak and having it deserialized 
 
 If you do not provide a ConflictResolver, an instance of [DefaultResolver&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/DefaultResolver.html) is provided. This is actually not really a resolver at all; it throws an exception if siblings are present. If you do not provide a Converter, the [JSONConverter&lt;T&gt;](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/convert/JSONConverter.html) is provided. This Converter uses the Jackson JSON library to deserialize your POJO from JSON stored in Riak. 
 
+### App.java
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+import java.util.Random;
+
+public class App 
+{
+    public static void main( String[] args ) throws RiakException, InterruptedException
+    {
+        // We need some data, of course
+        String playerNames[] = {"Steve","Brian","Bob" };
+        Random generator = new Random();
+        GameLeaderboard gl = new GameLeaderboard("SuperCoolGame");
+
+        for (int i = 0; i < 5; i++)
+        {
+            NameScorePair nsp = new NameScorePair(playerNames[(i+3)%3], generator.nextInt(100));
+            gl.addScore(nsp);
+        }		
+
+        // Store our initial leaderboard in Riak
+        IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
+        Bucket b = myDefaultHttpClient.createBucket("demo_bucket").allowSiblings(true).execute();
+        b.store(gl).execute();
+
+        gl = b.fetch("SuperCoolGame", GameLeaderboard.class).execute();
+        // Ouput the results!
+        for ( NameScorePair n : gl.getScoreList())
+        {
+            System.out.println(n.getName() + " " + n.getScore());
+        }
+        System.out.println();
+        
+        /* 
+         * Now that we have a leaderboard in Riak, lets modify it! 
+         * This simulates a new name/score pair coming in, and we're going
+         * to modify the leaderboard in Riak using the GamLeaderboardMutation
+         * We know our sample data only has scores to 100, so using 1000 ensures
+         * we'll modify the object
+         */
+        NameScorePair nsp = new NameScorePair("John", 1000);
+        GameLeaderboardMutation glbm = new GameLeaderboardMutation(nsp);
+        /* Note that as mentioned in the cookbook, the GaneLeaderboard object 
+         * is discarded after the type is inferred and the key exracted
+         */
+        b.store(new GameLeaderboard("SuperCoolGame"))
+            .withMutator(glbm)
+            .withResolver(new GameLeaderboardResolver())
+            .execute();
+
+        gl = b.fetch("SuperCoolGame", GameLeaderboard.class).execute();
+        // Ouput the results!
+        for ( NameScorePair n : gl.getScoreList())
+        {
+            System.out.println(n.getName() + " " + n.getScore());
+        }
+    }
+}
+```
+
 <a name="iriakobject"/>
 ## Fetch data with the intention of modifying it then storing it afterward
 
