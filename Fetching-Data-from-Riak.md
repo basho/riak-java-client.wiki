@@ -404,9 +404,10 @@ public class App
         else    
             myObject = RiakObjectBuilder.newBuilder("demo_bucket", "SuperCoolGame")
                             .withContentType(Constants.CTYPE_JSON_UTF8)
+                            .withValue("{}")
                             .build();                   
                 
-        // Display, modify data, store back to Riak 
+        // Display, modify data, store back to Riak, etc 
         // ...  
     }
 }
