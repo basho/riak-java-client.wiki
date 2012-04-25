@@ -283,6 +283,124 @@ public class GameLeaderboardMutation implements Mutation<GameLeaderboard>
     }   
 }
 ```
+
+### GameLeaderboard.java
+```java
+import com.basho.riak.client.convert.RiakKey;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.TreeSet;
+
+public final class GameLeaderboard
+{
+    @RiakKey private String gameName;
+    private TreeSet<NameScorePair> scoreList = new TreeSet<NameScorePair>();
+        
+    // required by Jackson for JSON serialization
+    public GameLeaderboard() {}
+        
+    public GameLeaderboard(String gameName)
+    {   
+        this.gameName = gameName;
+    }   
+        
+    public GameLeaderboard(GameLeaderboard other)
+    {   
+        this.gameName = other.getGameName();
+        this.addScores(other.getScoreList());
+    }   
+        
+    public void addScore(NameScorePair s)
+    {   
+        scoreList.add(s);
+        if (scoreList.size() > 5)
+            scoreList.pollFirst();
+    }   
+        
+    public void addScores(Collection<NameScorePair> scores)
+    {   
+        scoreList.addAll(scores);
+        while (scoreList.size() > 5)
+            scoreList.pollFirst();
+                
+    }   
+        
+    public String getGameName()
+    {   
+        return gameName;
+    }   
+        
+    public ArrayList<NameScorePair> getScoreList()
+    {   
+        return new ArrayList<NameScorePair>(scoreList.descendingSet());
+    }   
+}
+```
+### NameScorePair.java
+```java
+public class NameScorePair implements Comparable<NameScorePair>
+{
+   private String name;
+   private int score;
+
+   // Required by Jackson for JSON serialization
+   public NameScorePair() {}
+   
+   public NameScorePair(String name, int score)
+   {    
+      this.name = name;
+      this.score = score;
+   }    
+        
+   public int compareTo(NameScorePair t)
+   {    
+      if (this.getScore() < t.getScore())
+         return -1;     
+      else if (this.getScore() > t.getScore())
+         return 1;      
+      else if (this.getName().equalsIgnoreCase(name))
+         return 0;      
+      else      
+         return -1;     
+   }    
+
+   @Override
+   public int hashCode()
+   {    
+      int hash = 3; 
+      hash = 47 * hash + (this.name != null ? this.name.hashCode() : 0);
+      hash = 47 * hash + this.score;
+      return hash;
+   }    
+
+   @Override
+   public boolean equals(Object o)
+   {    
+      if (o == null)
+      {         
+         return false;  
+      }         
+      else if (o instanceof NameScorePair)
+      {         
+         return ((name.equalsIgnoreCase(((NameScorePair)o).getName())) &&
+            (score == ((NameScorePair)o).getScore()));
+      }         
+      else      
+         return false;  
+   }    
+        
+   public int getScore()
+   {    
+      return score;
+   }    
+   
+   public String getName()
+   {
+      return name;
+   }
+}
+```
+
 <a name="iriakobject"/>
 ## Storing previously fetched and modified data
 _(more to come)_
