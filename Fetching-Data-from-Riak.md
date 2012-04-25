@@ -270,6 +270,15 @@ public class GameLeaderboardMutation implements Mutation<GameLeaderboard>
         this.nsp = nsp;
     }   
 
+    /*
+     * And at the heart of things is this method. After the data in Riak has
+     * been converted to GameLeaderboard Objects and any siblings resolved, 
+     * Mutation.apply() is called and it is where you will do any and all modifications
+     *
+     * Here we add the NameScorePair we passed to the constructor to the 
+     * GameLeaderboard object. After this our modified data will be stored back
+     * to Riak
+     */
     public GameLeaderboard apply(GameLeaderboard original)
     {   
         original.addScore(nsp);
