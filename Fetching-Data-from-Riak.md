@@ -363,6 +363,8 @@ If you're storing JSON, you'll want to use the JSON library of your choice to de
 
 Below is an example of how to do this. We're still using the GameLeaderboard example objects from the examples above, but note that we have had to modify our GameLeaderboardResolver to deal with IRiakObjects.
 
+(For storing the modified IRiakObject back to Riak, please see [[Storing previously fetched and modified data|Storing-data-in-riak#wiki-iriakobject]])
+
 ### App.java
 ```java
 import com.basho.riak.client.IRiakClient;
