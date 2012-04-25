@@ -204,6 +204,58 @@ public class App
 }
 ```
 
+### GameLeaderboardResolver.java
+```java
+import com.basho.riak.client.cap.ConflictResolver;
+import java.util.Collection;
+import java.util.Iterator;
+
+public class GameLeaderboardResolver implements ConflictResolver<GameLeaderboard>
+{
+
+    /*  
+     * Riak hands us a list of GameLeaderboard objects. Our job is to reconcile
+     * those objects and return a single, resolved GameLeaderboard
+     *   
+     * In this example, the logic is pretty straightforard. in our GameLeaderboard
+     * class we created a addScores(Collection<NameScorePair>) method that will do the 
+     * heavy lifting for us. By adding all the lists into one GameLeaderboard
+     * via that method, we end up with the top 5 scores from all the siblings
+     *   
+     * Worth noting is that your ConflictResolver is *always* called, even if  
+     * there are no siblings, or even if there is no object in Riak
+     */  
+        
+    public GameLeaderboard resolve(Collection<GameLeaderboard> siblings)
+    {   
+        if (siblings.size() > 1)
+        {       
+            // We have siblings, need to resolve them
+            Iterator<GameLeaderboard> i = siblings.iterator();
+
+            GameLeaderboard resolvedLeaderboard = new GameLeaderboard(i.next());
+                        
+            while (i.hasNext())
+            {           
+                resolvedLeaderboard.addScores(i.next().getScoreList());
+            }           
+                        
+            return resolvedLeaderboard;
+        }       
+        else if (siblings.size() == 1)
+        {       
+            // Only one object - just return it
+            return siblings.iterator().next();
+        }       
+        else    
+        {       
+            // No object returned - return null 
+            return null;
+        }       
+    }   
+}
+```
+
 <a name="iriakobject"/>
 ## Fetch data with the intention of modifying it then storing it afterward
 
