@@ -414,4 +414,200 @@ public class NameScorePair implements Comparable<NameScorePair>
 
 <a name="iriakobject"/>
 ## Storing previously fetched and modified data
-_(more to come)_
+
+As noted in [[Houston, we have a problem|Fetching-Data-from-Riak#wiki-houston]] section on the [[fetching data from Riak|Fetching-Data-from-Riak]] page, if you want to do a read/modify/write cycle outside of the store operation, you need to deal with IRiakObjects directly. We've shown how you would [[[fetch data with the intention of modifying it then storing it afterward|Fetching-Data-from-Riak#wiki-iriakobject]] so the example below extends that by showing how you would modify then store the data back to Riak. As noted in the example of fetching the data, the GameLeaderboardResolver needed to be modified, as well as the GameLeaderboard class itself.
+
+### App.java
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+import com.basho.riak.client.builders.RiakObjectBuilder;
+import com.basho.riak.client.http.util.Constants;
+import java.io.IOException;
+import org.codehaus.jackson.map.ObjectMapper;
+
+public class App
+{
+    public static void main( String[] args ) throws RiakException, IOException
+    {
+        IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
+        Bucket b = myDefaultHttpClient.createBucket("demo_bucket").allowSiblings(true).execute();
+                
+        // Fetch data from Riak as an IRiakObject
+        IRiakObject myObject = b.fetch("SuperCoolGame")
+                                   .withResolver(new GameLeaderboardResolver())
+                                   .execute(); 
+                
+        /* If there was data in Riak associated with the specified key, 
+         * You now have an IRiakObject. Your data is contained within it and
+         * is accessable via the IRIakObject.getValue() and 
+         * IRiakObject.getValueAsString() methods. 
+         *       
+         * You can modify this data, then
+         * put it back in the IRiakObject via the IRiakObject.setValue() methods.
+         *       
+         * Storing the IRiakObject back to Riak is now possible via the Bucket.Store()
+         * methods.
+         */      
+        if (myObject != null)
+            System.out.println(myObject.getValueAsString());
+        else    
+            myObject = RiakObjectBuilder.newBuilder("demo_bucket", "SuperCoolGame")
+                            .withContentType(Constants.CTYPE_JSON_UTF8)
+                            .withValue("{}")            
+                            .build();                   
+                
+        // Modify data, store back to Riak 
+                
+        /* we're going to use the Jackson to convert the payload to/from 
+         * our GameLeaderboard object. You could use a different JSON library 
+         * here such as Gson, or different serialization library entirely
+         */      
+                
+        ObjectMapper objectMapper = new ObjectMapper();
+        GameLeaderboard glb = objectMapper.readValue(myObject.getValueAsString(), GameLeaderboard.class);
+                
+        NameScorePair nsp = new NameScorePair("Brian",1000000);
+        glb.addScore(nsp);
+                
+        myObject.setValue(objectMapper.writeValueAsBytes(glb));
+                
+        // Store the IRiakObject back to Riak 
+        b.store("SuperCoolGame", myObject).withResolver(new GameLeaderboardResolver()).execute();
+                
+                
+        // Refetch and display, showing changes 
+        myObject = b.fetch("SuperCoolGame")
+                        .withResolver(new GameLeaderboardResolver())
+                        .execute();             
+                
+        System.out.println(myObject.getValueAsString());
+                
+                
+                
+    }
+}
+
+```
+### GameLeaderboardResolver.java
+```java
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.cap.ConflictResolver;
+import com.basho.riak.client.cap.VClock;
+import com.basho.riak.client.convert.JSONConverter;
+import java.util.Collection;
+import java.util.Iterator;
+
+public class GameLeaderboardResolver implements ConflictResolver<IRiakObject>
+{
+
+    /*
+     * Riak hands us a list of IRiakObjects objects. Our job is to reconcile
+     * those objects and return a single, resolved IRiakObject
+     *
+     * In this example, the logic is pretty straightforard. in our GameLeaderboard
+     * class we created a addScores(Collection<NameScorePair>) method that will do the
+     * heavy lifting for us. By adding all the lists into one GameLeaderboard
+     * via that method, we end up with the top 5 scores from all the siblings
+     *
+     * Worth noting is that your ConflictResolver is *always* called, even if
+     * there are no siblings, or even if there is no object in Riak
+     */
+
+    public IRiakObject resolve(Collection<IRiakObject> siblings)
+    {
+        if (siblings.size() > 1)
+        {
+            // We have siblings, need to resolve them
+            Iterator<IRiakObject> i = siblings.iterator();
+
+            /*
+             * Convert the JSON contained in the IRiakObjects to
+             * GameLeaderboard using the JSONConverter class.
+             *
+             * The constructor is expecting a bucket and key so it can use them
+             * to construct a new IRiakObject at the end. Note we have to grab
+             * the VClock from one of the siblings to preserve it
+             *
+             * You could use a different JSON serialization library here, such
+             * as Gson, or another serialization library entirely
+             */
+
+            IRiakObject first = i.next();
+            VClock vclock = first.getVClock();
+
+            JSONConverter<GameLeaderboard> converter =
+                new JSONConverter<GameLeaderboard>(GameLeaderboard.class,
+                                                    first.getBucket(),
+                                                    first.getKey());
+
+
+            GameLeaderboard resolvedLeaderboard = new GameLeaderboard(converter.toDomain(first));
+
+            while (i.hasNext())
+            {
+                resolvedLeaderboard.addScores(converter.toDomain(i.next()).getScoreList());
+            }
+
+            // Here we again use the JSONConverter which will return an IRiakObject
+            // with our vector clock
+            return converter.fromDomain(resolvedLeaderboard, vclock);
+
+        }
+        else if (siblings.size() == 1)
+        {
+            // Only one object - just return it
+            return siblings.iterator().next();
+        }
+        else
+        {
+            // No object returned - return null
+            return null;
+        }
+
+    }
+}
+```
+### GameLeaderboard.java
+```java
+import com.basho.riak.client.convert.RiakKey;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.TreeSet;
+
+public final class GameLeaderboard
+{
+    private TreeSet<NameScorePair> scoreList = new TreeSet<NameScorePair>();
+        
+    // required by Jackson for JSON serialization
+    public GameLeaderboard() {}
+        
+    public GameLeaderboard(GameLeaderboard other)
+    {   
+        this.addScores(other.getScoreList());
+    }   
+        
+    public void addScore(NameScorePair s)
+    {   
+        scoreList.add(s);
+        if (scoreList.size() > 5)
+            scoreList.pollFirst();
+    }   
+        
+    public void addScores(Collection<NameScorePair> scores)
+    {   
+        scoreList.addAll(scores);
+        while (scoreList.size() > 5)
+            scoreList.pollFirst();
+                
+    }   
+        
+    public ArrayList<NameScorePair> getScoreList()
+    {   
+        return new ArrayList<NameScorePair>(scoreList.descendingSet());
+    }   
+        
+}
