@@ -490,5 +490,45 @@ public class GameLeaderboardResolver implements ConflictResolver<IRiakObject>
 
     }
 }
+```
+### GameLeaderboard.java
+```java
+import com.basho.riak.client.convert.RiakKey;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.TreeSet;
 
+public final class GameLeaderboard
+{
+    private TreeSet<NameScorePair> scoreList = new TreeSet<NameScorePair>();
+        
+    // required by Jackson for JSON serialization
+    public GameLeaderboard() {}
+        
+    public GameLeaderboard(GameLeaderboard other)
+    {   
+        this.addScores(other.getScoreList());
+    }   
+        
+    public void addScore(NameScorePair s)
+    {   
+        scoreList.add(s);
+        if (scoreList.size() > 5)
+            scoreList.pollFirst();
+    }   
+        
+    public void addScores(Collection<NameScorePair> scores)
+    {   
+        scoreList.addAll(scores);
+        while (scoreList.size() > 5)
+            scoreList.pollFirst();
+                
+    }   
+        
+    public ArrayList<NameScorePair> getScoreList()
+    {   
+        return new ArrayList<NameScorePair>(scoreList.descendingSet());
+    }   
+        
+}
 ```
