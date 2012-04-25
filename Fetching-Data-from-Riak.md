@@ -177,6 +177,7 @@ public class App
         {
             System.out.println(n.getName() + " " + n.getScore());
         }
+    }
 }
 ```
 ### GameLeaderboardResolver.java
