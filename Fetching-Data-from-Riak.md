@@ -187,7 +187,8 @@ public class App
         NameScorePair nsp = new NameScorePair("John", 1000);
         GameLeaderboardMutation glbm = new GameLeaderboardMutation(nsp);
         /* Note that as mentioned in the cookbook, the GaneLeaderboard object 
-         * is discarded after the type is inferred and the key exracted
+         * passed to Bucket.store() is discarded after the type is inferred 
+         * and the key extracted - all modification is done by your Mutation
          */
         b.store(new GameLeaderboard("SuperCoolGame"))
             .withMutator(glbm)
@@ -252,6 +253,27 @@ public class GameLeaderboardResolver implements ConflictResolver<GameLeaderboard
             // No object returned - return null 
             return null;
         }       
+    }   
+}
+```
+
+### GameLeaderboardMutation.java
+```java
+import com.basho.riak.client.cap.Mutation;
+
+public class GameLeaderboardMutation implements Mutation<GameLeaderboard>
+{
+    private NameScorePair nsp;
+        
+    public GameLeaderboardMutation(NameScorePair nsp)
+    {   
+        this.nsp = nsp;
+    }   
+
+    public GameLeaderboard apply(GameLeaderboard original)
+    {   
+        original.addScore(nsp);
+        return original;
     }   
 }
 ```
