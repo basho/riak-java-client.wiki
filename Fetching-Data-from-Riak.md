@@ -169,9 +169,14 @@ public class App
         // Store our initial leaderboard in Riak
         IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
         Bucket b = myDefaultHttpClient.createBucket("demo_bucket").allowSiblings(true).execute();
-        b.store(gl).execute();
+        b.store(gl).withResolver(new GameLeaderboardResolver()).execute();
 
-        gl = b.fetch("SuperCoolGame", GameLeaderboard.class).execute();
+      
+        // Fetch the data from Riak and output it
+        gl = b.fetch("SuperCoolGame", GameLeaderboard.class)
+                 .withResolver(new GameLeaderboardResolver())
+                 .execute();
+
         // Ouput the results!
         for ( NameScorePair n : gl.getScoreList())
         {
