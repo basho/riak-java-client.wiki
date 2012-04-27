@@ -132,7 +132,7 @@ There are four versions of the store() method available in the Bucket interface:
 * &lt;T&gt; StoreObject&lt;T&gt; store(String key, T o) 
 * &lt;T&gt; StoreObject&lt;T&gt; store(T o) 
 
-The first two are only useful if you want to overwrite anything currently in Riak associated with the key you're passing in. Be aware, however, that there is a caveat. An anonymous Mutation instance is created and used. It replaces the data portion of whatever is currently stored in Riak, but _not_ links, secondary indexes, or user metadata. If you want to overwrite everything you will need to supply a custom Converter that does so. 
+The first two are only useful if you want to overwrite anything currently in Riak associated with the key you're passing in. Be aware, however, that there is a caveat. An anonymous Mutation instance is created and used. It replaces the data portion of whatever is currently stored in Riak, but _not_ links, secondary indexes, or user metadata. If you want to overwrite everything you will need to supply your own Mutation or Converter that does so. 
 
 The second two are actually what you will most likely use if you are performing a read/modify/write cycle. As noted in [figure 1](#figure1) above, the interface is slightly clunky in that the object being passed in is going to be discarded when you supply the Mutation; it's only used to infer the type. The fourth version will extract the key from the object being passed in before doing so by referencing a String field annotated with @RiakKey.
 
