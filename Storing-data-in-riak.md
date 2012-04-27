@@ -123,7 +123,7 @@ The following diagram outlines the anatomy of a read/modify/write cycle using th
 
 <a name="figure1"/>
 ### Figure 1
-![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store-v3.png)
+![StoreObject anatomy](http://dl.dropbox.com/u/74693818/RJC-store-v4.png)
 
 There are four versions of the store() method available in the Bucket interface:
 
