@@ -1,3 +1,9 @@
+[HTTP of PB Client with defaults](#example1)<br>
+[HTTP or PB client with supplied configuration](#example2)<br>
+[HTTP or PB cluster client](#example3)<br>
+
+
+<a name="example1"/>
 ## HTTP or PB Client with default settings
 
 ```java
@@ -26,7 +32,7 @@ public class App
     }   
 }
 ```
-
+<a name="example2"/>
 ## HTTP or PB client with supplied configuration
 
 ```java
@@ -54,7 +60,7 @@ public class App
     }
 }
 ```
-
+<a name="example3"/>
 ## HTTP or PB cluster client
 
 By using a cluster client (HTTPClusterClient or PBClusterClient) you would get not only fail-over on an operation failure but also round-robin balancing of operations across your nodes. 
