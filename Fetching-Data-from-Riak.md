@@ -14,6 +14,10 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 > You can now perform a fetch then later store back to Riak without the store 
 > operation causing another fetch. This is accomplished via calling the 
 > StoreObject.withoutFetch() method prior to StoreObject.execute(). 
+>
+> If you are using your own POJO, you will want to create a field of 
+> type byte[] or VClock and annotate it with the new @RiakVClock annotation. 
+
 
 I'm putting this first even though it'll touch on classes we haven't discussed yet because it's rather important. With the current Java client, there's a small problem in that if you're wanting to do a read/modify/write cycle ... **_you may not want to fetch data using the methods described on this page_** 
 
