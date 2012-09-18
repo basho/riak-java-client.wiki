@@ -9,7 +9,7 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 <a name="houston"/>
 ## Important note: _Houston, we have a problem_
 
-> Important note: This has been addressed in the 1.0.6 client release
+> Even more important note: This has been addressed in the 1.0.6 client release
 >
 > You can now perform a fetch then later store back to Riak without the store 
 > operation causing another fetch. This is accomplished via calling the 
