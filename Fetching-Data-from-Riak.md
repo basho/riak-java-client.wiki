@@ -9,6 +9,12 @@ Ok! Now that you've read through that and understand that Riak is a system that 
 <a name="houston"/>
 ## Important note: _Houston, we have a problem_
 
+> Important note: This has been addressed in the 1.0.6 client release
+>
+> You can now perform a fetch then later store back to Riak without the store 
+> operation causing another fetch. This is accomplished via calling the 
+> StoreObject.withoutFetch() method prior to StoreObject.execute(). 
+
 I'm putting this first even though it'll touch on classes we haven't discussed yet because it's rather important. With the current Java client, there's a small problem in that if you're wanting to do a read/modify/write cycle ... **_you may not want to fetch data using the methods described on this page_** 
 
 The current Java client design causes a store operation to first fetch the data from Riak (see: [[Storing data in Riak|Storing-data-in-Riak]] ) which means fetching it yourself before that is inefficient as well as creating a possibility where the version of the data you currently have from your fetch isn't the current data stored in Riak (one or more write operations could have occurred between the two fetches). This is a condition where you now have "stale" data and the default Mutation combined with the default Converter along with the vector clock from that internal fetch is going to overwrite whatever is actually in Riak with what you have. The solution is to write your own Mutation and _only_ modify data in that class, encapsulating the entire read/modify/write cycle inside the store operation. Yes, that sounds backwards and is a bit to wrap your head around. See the page on storing data. 
