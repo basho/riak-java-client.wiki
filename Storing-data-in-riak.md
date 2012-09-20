@@ -423,7 +423,7 @@ The `StoreObject` now has a method `withoutFetch()` which can be called prior to
 
 If you're using your own POJO you must include a `byte[]` or `VClock` field annotated with the `@RiakVClock` annotation. This preserves the vector clock in your POJO and is used during the subsequent store operation. 
 
-The code below shows how our previous example from above would be done to fit this pattern. (coming soon)
+The code below shows how our previous example from above would be done to fit this pattern. 
 
 ### App.java
 ```java
