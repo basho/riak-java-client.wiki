@@ -1,12 +1,12 @@
 ## Creating or modifying a bucket in Riak
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
-
     public static void main(String[] args) throws RiakException
     {
         riakClient = RiakFactory.httpClient();
