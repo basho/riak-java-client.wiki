@@ -27,13 +27,14 @@ For a more detailed example of how you would store data in Riak in an environmen
 Using the Bucket.store(String, String) method, your String is stored in Riak as bytes representing UTF-8 text
 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.IRiakObject;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
 
     public static void main(String[] args) throws RiakException
     {
@@ -49,6 +50,12 @@ public class App
 ## Store POJO (serialized to JSON)
 By passing a POJO to the Bucket.store(String, T) method, your POJO is serialized to JSON using the Jackson library and stored in Riak as UTF-8 text.
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
 public class App
 {
     class Pojo 
@@ -57,12 +64,6 @@ public class App
         public String bar;
         public int foobar;
     }
-
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.IRiakObject;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
 
     public static void main(String[] args) throws RiakException
     {
@@ -83,16 +84,16 @@ public class App
 ## Store data, changing query parameters for just this request
 To override the default parameters in the Bucket, you can specify them prior to calling the execute() method. 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+import com.basho.riak.client.cap.Quora;
+import com.basho.riak.client.operations.StoreObject;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.IRiakObject;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
-    import com.basho.riak.client.cap.Quora;
-    import com.basho.riak.client.operations.StoreObject;
-
     public static void main(String[] args) throws RiakException
     {
         riakClient = RiakFactory.httpClient();
