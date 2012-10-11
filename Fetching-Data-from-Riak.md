@@ -22,14 +22,14 @@ With that in mind, the following basic examples show how you can retrieve data f
 ## Basic Fetch as a String
 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.IRiakObject;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
-
     public static void main(String[] args) throws RiakException
     {
         riakClient = RiakFactory.httpClient();
@@ -49,6 +49,12 @@ public class App
 By default, the Riak Java client provides a default Converter (see the [advanced section](#advanced) below for more on this) that will automatically map JSON stored in Riak to a POJO class you provide. 
 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
 public class App
 {
     // { "foo":"Some String", "bar":"some other string","foobar":5 }
@@ -57,12 +63,6 @@ public class App
         public String bar;
         public int foobar;
     }
-
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.IRiakObject;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
 
     public static void main(String[] args) throws RiakException
     {
@@ -79,15 +79,16 @@ public class App
 <a name="basicexample3"/>
 ## Fetch data, changing query parameters for just this request
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+import com.basho.riak.client.cap.Quora;
+import com.basho.riak.client.operations.FetchObject;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.IRiakObject;
-    import com.basho.riak.client.RiakException;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.bucket.Bucket;
-    import com.basho.riak.client.cap.Quora;
-    import com.basho.riak.client.operations.FetchObject;
 
     public static void main(String[] args) throws RiakException
     {
