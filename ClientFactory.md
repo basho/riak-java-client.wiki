@@ -35,15 +35,14 @@ public class App
 ## HTTP or PB client with supplied configuration
 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakFactory; 
+import com.basho.riak.client.raw.http.HTTPClientConfig;
+import com.basho.riak.client.raw.pbc.PBClientConfig;
+import com.basho.riak.client.RiakException;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.RiakFactory; 
-    import com.basho.riak.client.raw.http.HTTPClientConfig;
-    import com.basho.riak.client.raw.pbc.PBClientConfig;
-    import com.basho.riak.client.RiakException;
-
-
     public static void main(String[] args) throws RiakException
     {
         // See Javadoc for HTTPClientConfig.Builder for all options
@@ -67,15 +66,14 @@ By using a cluster client (HTTPClusterClient or PBClusterClient) you would get n
 When you create either a HTTPClusterClient or a PBClusterClient you provide a list of Raik nodes. When performing an operation there's a Retrier object that is used by the Bucket object. The default Retrier re-tries an operation 3 times before reporting a failure. On each try (the initial and each re-try), a different node is selected from the list of Riak nodes. 
 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakFactory; 
+import com.basho.riak.client.raw.http.HTTPClusterConfig;
+import com.basho.riak.client.raw.pbc.PBClusterConfig;
+import com.basho.riak.client.RiakException;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.RiakFactory; 
-    import com.basho.riak.client.raw.http.HTTPClusterConfig;
-    import com.basho.riak.client.raw.pbc.PBClusterConfig;
-    import com.basho.riak.client.RiakException;
-
-
     public static void main(String[] args) throws RiakException
     {
         int maxConnections = 50;
