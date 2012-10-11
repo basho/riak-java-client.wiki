@@ -7,13 +7,12 @@
 ## HTTP or PB Client with default settings
 
 ```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.RiakException;
+
 public class App
 {
-    import com.basho.riak.client.IRiakClient;
-    import com.basho.riak.client.RiakFactory;
-    import com.basho.riak.client.RiakException;
-
-
     public static void main(String[] args) throws RiakException
     { 
         // Riak HTTP client with defaults
