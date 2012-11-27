@@ -193,13 +193,13 @@ public class App
          * passed to Bucket.store() is discarded after the type is inferred 
          * and the key extracted - all modification is done by your Mutation
          * 
-         * Note also that we're calling returnbody(true) in order to get
+         * Note also that we're calling returnBody(true) in order to get
          * the current data back
          */
         gl = b.store(new GameLeaderboard("SuperCoolGame"))
             .withMutator(glbm)
             .withResolver(new GameLeaderboardResolver())
-            .returnbody(true)
+            .returnBody(true)
             .execute();
 
         // Ouput the results!
