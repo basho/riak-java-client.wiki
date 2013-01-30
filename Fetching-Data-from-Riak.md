@@ -32,7 +32,7 @@ public class App
 {
     public static void main(String[] args) throws RiakException
     {
-        riakClient = RiakFactory.httpClient();
+        IRiakClient riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
         IRiakObject myObject = myBucket.fetch("TestKey").execute();
         // note that getValueAsString() will return null here if there's no value in Riak
@@ -66,7 +66,7 @@ public class App
 
     public static void main(String[] args) throws RiakException
     {
-        riakClient = RiakFactory.httpClient();
+        IRiakClient riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
         // Note that myObject will be null if it doesn't exist in Riak
         Pojo myObject = myBucket.fetch("TestKey", Pojo.class).execute();
@@ -92,7 +92,7 @@ public class App
 
     public static void main(String[] args) throws RiakException
     {
-        riakClient = RiakFactory.httpClient();
+        IRiakClient riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
         FetchObject<IRiakObject> fetchObject = myBucket.fetch("TestKey");
         IRiakObject myObject = fetchObject.r(Quora.ONE).pr(Quora.ONE).execute();
