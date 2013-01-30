@@ -39,7 +39,7 @@ public class App
     public static void main(String[] args) throws RiakException
     {
         String myData = "This is my data";
-        riakClient = RiakFactory.httpClient();
+        IRiakClient riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
         myBucket.store("TestKey", myData).execute();
         riakClient.shutdown();
@@ -72,7 +72,7 @@ public class App
         myPojo.bar = "My Bar data";
         myPojo.foobar = 5;
 
-        riakClient = RiakFactory.httpClient();
+        IRiakClient riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
         myBucket.store("TestKey", myPojo).execute();
  
@@ -96,7 +96,7 @@ public class App
 {
     public static void main(String[] args) throws RiakException
     {
-        riakClient = RiakFactory.httpClient();
+        IRiakClient riakClient = RiakFactory.httpClient();
         Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
         StoreObject<IRiakObject> storeObject = myBucket.store("TestKey", "TestData");
         storeObject.w(Quora.ONE).pw(Quora.ONE).execute();
