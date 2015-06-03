@@ -1,3 +1,5 @@
+_**Note**: This document is for the 1.x Java Client series._
+
 ## First, a word or two about Riak, CAP Theorem and eventual consistency.
 
 Unless you're already familiar with CAP Theorem and eventual consistency, taking the time to read through at least [The Riak Fast Track](http://wiki.basho.com/The-Riak-Fast-Track.html) would be well worth your while. 
