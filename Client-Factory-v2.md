@@ -1,12 +1,12 @@
 _**Note**: This document is for the 2.x Java Client series._
 
-[Client with defaults](#example1)<br />
-[Client with supplied configuration](#example2)<br />
-[Cluster client](#example3)<br />
+[Cluster with single default Node](#example1)<br />
+[Cluster with single configured Node](#example2)<br />
+[Cluster with multiple Nodes](#example3)<br />
 
 
 <a name="example1"/>
-## Client with default settings
+## Cluster with single default Node
 
 ```java
 import com.basho.riak.client.core.RiakCluster;
@@ -26,7 +26,7 @@ public class RiakClusters {
 }
 ```
 <a name="example2"/>
-## Client with supplied configuration
+## Cluster with single configured Node
 
 ```java
 import com.basho.riak.client.core.RiakCluster;
@@ -52,7 +52,7 @@ public class RiakClusters {
 }
 ```
 <a name="example3"/>
-## Cluster client
+## Cluster with multiple Nodes
 
 By specifying a List of RiakNodes when building the RiakCluster object, you can get fail-over on operation failures, and round-robin balancing of operations across your nodes. 
 
