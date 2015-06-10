@@ -15,7 +15,7 @@ All of the examples are currently based on the 1.1.0 release of the client. The 
 </dependencies>
 ```
 ## Examples
-* [[Obtaining an instance of a client with the RiakFactory|ClientFactory]]
+* [[Obtaining an instance of a client with the RiakFactory|Client Factory]]
 * [[Fetching data from Riak|Fetching-Data-from-Riak]]
 * [[Storing data in Riak|Storing-data-in-Riak]]
 * [[Creating and modifying buckets|Creating-and-modifying-buckets]]
