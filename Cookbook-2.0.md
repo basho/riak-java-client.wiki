@@ -1,1 +1,22 @@
-2.0
+_**Note**: This document is for the 2.x Java Client series._
+
+This Cookbook is intended to assist new developers using the Riak Java client by providing complete code examples. 
+
+All of the examples are currently based on the 2.0.1 release of the client. The easiest way to incorporate this into your own project is via maven:
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>com.basho.riak</groupId>
+    <artifactId>riak-client</artifactId>
+    <version>2.0.1</version>
+  </dependency>
+  ...
+</dependencies>
+```
+## Examples
+* [[Obtaining an instance of a client with the RiakFactory|ClientFactory-v2]]
+* [[Fetching data from Riak|Fetching-Data-from-Riak-v2]]
+* [[Storing data in Riak|Storing-data-in-Riak-v2]]
+* [[Creating and modifying buckets|Creating-and-modifying-buckets-v2]]
+* [[Using a custom Converter to serailize & de-serialize domain objects|Using-a-custom-Converter-v2]]
