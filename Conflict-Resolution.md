@@ -1,3 +1,5 @@
+_**Note**: This document is for the 1.x Java Client series._
+
 ## Eventual Consistency and you
 
 Riak, except in the most basic use cases, is an eventually consistent system. If you're not familiar with the concept a read of our [wiki entry on the subject](http://wiki.basho.com/Eventual-Consistency.html) is in order. 
