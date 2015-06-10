@@ -1,3 +1,5 @@
+_**Note**: This document is for the 1.x Java Client series._
+
 ## Creating or modifying a bucket in Riak
 ```java
 import com.basho.riak.client.IRiakClient;
