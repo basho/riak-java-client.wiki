@@ -1,3 +1,6 @@
 ##Welcome to the riak-java-client wiki!
 
-* [[Riak Java Client "Cookbook" (Code examples)|Cookbook]]
+Please select which version of the cookbook you'd like to read.
+
+* [[Riak Java Client 1.0 Series "Cookbook" (Code examples)|Cookbook]]
+* [[Riak Java Client 2.0 Series "Cookbook" (Code examples)|Cookbook]]
