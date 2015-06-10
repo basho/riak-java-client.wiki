@@ -56,7 +56,7 @@ public class RiakClusters {
 
 By specifying a List of RiakNodes when building the RiakCluster object, you can get fail-over on operation failures, and round-robin balancing of operations across your nodes. 
 
-When performing an operation there's a Retrier object that is used by the Bucket object. The default Retrier re-tries an operation 3 times before reporting a failure. On each try (the initial and each re-try), a different node is selected from the list of Riak nodes. 
+When performing an operation, the RiakCluster object will retry an operation if it encounters a recoverable error. The object will retry an operation 3 times by default before reporting a failure. On each try (the initial and each re-try), a different node is selected from the list of Riak nodes. 
 
 ```java
 import com.basho.riak.client.core.RiakCluster;
@@ -76,7 +76,9 @@ public class RiakClusters {
         nodes.add(nodeTemplate.withRemoteAddress("172.16.1.35").withRemotePort(8087).build());
         nodes.add(nodeTemplate.withRemoteAddress("172.16.1.36").withRemotePort(8087).build());
         
-        RiakCluster myCluster = RiakCluster.builder(nodes).build();
+        RiakCluster myCluster = RiakCluster.builder(nodes)
+                .withExecutionAttempts(5)
+                .build();
         myCluster.start();
 
         myCluster.shutdown();
