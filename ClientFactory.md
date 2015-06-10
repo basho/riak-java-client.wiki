@@ -1,3 +1,5 @@
+_**Note**: This document is for the 1.x Java Client series._
+
 [HTTP of PB Client with defaults](#example1)<br>
 [HTTP or PB client with supplied configuration](#example2)<br>
 [HTTP or PB cluster client](#example3)<br>
