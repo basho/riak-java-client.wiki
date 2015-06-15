@@ -6,7 +6,7 @@ _**Note**: This document is for the 2.x Java Client series._
 
 
 <a name="example1"/>
-## Client with single Node
+## [Client](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html) with single [Node](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakNode.html)
 
 ```java
 import java.net.UnknownHostException;
@@ -26,7 +26,7 @@ public class RiakClusters {
 
 By specifying multiple nodes you can get fail-over on operation failures (retry failed operation on different node), and round-robin balancing of operations across your nodes. 
 
-When performing an operation, a RiakCluster object internal to the client will retry an operation on a different node if it encounters a recoverable error. The object will try an operation 3 times by default before reporting a failure. 
+When performing an operation, a [RiakCluster](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakCluster.html) object internal to the client will retry an operation on a different node if it encounters a recoverable error. The object will try an operation 3 times by default before reporting a failure. 
 
 ```java
 import java.net.UnknownHostException;
@@ -87,6 +87,6 @@ public class RiakClusters {
 }
 ```
 
-You can visualize the RiakNode, RiakCluster, and RiakClient objects working together with this graph:
+You can visualize the [RiakNode](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakNode.html), [RiakCluster](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakCluster.html), and [RiakClient](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html) objects working together with this graph:
 
 ![RiakClient Model](http://brianroach.info/blog/wp-content/uploads/2013/10/RJC2.png)
