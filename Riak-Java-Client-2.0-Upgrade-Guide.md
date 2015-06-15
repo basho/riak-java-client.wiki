@@ -39,8 +39,8 @@ With the 2.0 Client, the Netty library was adopted to help manage network connec
 
 To replace the old RiakFactory, use the new [RiakClient](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html) object and it's static [newClient](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html#newClient(int, java.util.List)) helper methods to create connections to Riak.  If you need to specify min/max connection settings, operation retry settings, and security settings, [see the example](https://github.com/basho/riak-java-client/wiki/RiakClient-&-Cluster-Node-Builders-(v2.0)#example3) about configuring everything with [RiakNode](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakNode.html), [RiakCluster](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakCluster.html), and [RiakClient](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html) objects.
 
-#### Java Client 1.4.x Creating Connections
-```java1
+##### Java Client 1.4.x Creating Connections
+```java
 import com.basho.riak.client.IRiakClient;
 import com.basho.riak.client.RiakFactory; 
 import com.basho.riak.client.raw.http.HTTPClusterConfig;
@@ -64,13 +64,13 @@ public class App
     }
 }
 ```
-#### Java Client 2.0.x Creating Connections
+##### Java Client 2.0.x Creating Connections
 
-```java2
+```java
 import java.net.UnknownHostException;
 import com.basho.riak.client.api.RiakClient;
 
-public class RiakClusters {
+public class App {
     public static void main(String [] args) throws UnknownHostException {
 
         // Riak Client with multiple node connections
