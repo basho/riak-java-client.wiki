@@ -6,7 +6,9 @@ _**Note**: This document is for the 2.x Java Client series._
 
 
 <a name="example1"/>
-## [Client](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html) with single [Node](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakNode.html)
+## Client with single Node
+
+Building a [RiakClient](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakClient.html) object with a single node.
 
 ```java
 import java.net.UnknownHostException;
@@ -49,7 +51,7 @@ public class RiakClusters {
 <a name="example3"/>
 ## Cluster with multiple Nodes and custom settings
 
-By building a List of RiakNodes, and then building a RiakCluster object we can specify custom min and max connection #'s, and retry # settings. 
+By building a List of [RiakNode](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakNode.html)s, and then building a [RiakCluster](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakCluster.html) object we can specify custom min and max connection #'s, and retry # settings. 
 
 ```java
 import com.basho.riak.client.core.RiakCluster;
