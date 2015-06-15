@@ -1,8 +1,8 @@
 _**Note**: This document is for the 2.x Java Client series._
 
-[Client with single default Node](#example1)<br />
-[Client with single configured Node](#example2)<br />
-[Client with multiple Nodes](#example3)<br />
+[Client with single Node](#example1)<br />
+[Client with multiple Nodes](#example2)<br />
+[Client with multiple Nodes and custom settings](#example3)<br />
 
 
 <a name="example1"/>
