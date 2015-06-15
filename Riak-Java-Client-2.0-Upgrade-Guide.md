@@ -75,9 +75,9 @@ public class App {
 
         // Riak Client with multiple node connections
         LinkedList<String> ipAddresses = new LinkedList<String>();
-        ipAddresses.add("172.16.1.34");
-        ipAddresses.add("172.16.1.35");
-        ipAddresses.add("172.16.1.36");
+        ipAddresses.add("192.168.1.10");
+        ipAddresses.add("192.168.1.11");
+        ipAddresses.add("192.168.1.12");
 
         RiakClient myNodeClient = RiakClient.newClient(8087, ipAddresses);
 
