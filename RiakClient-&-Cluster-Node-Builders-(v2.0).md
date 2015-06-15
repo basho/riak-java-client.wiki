@@ -12,6 +12,7 @@ Building a [RiakClient](http://basho.github.io/riak-java-client/2.0.1/com/basho/
 
 ```java
 import java.net.UnknownHostException;
+import com.basho.riak.client.core.RiakClient;
 
 public class RiakClusters {
     public static void main(String [] args) throws UnknownHostException {
@@ -32,6 +33,7 @@ When performing an operation, a [RiakCluster](http://basho.github.io/riak-java-c
 
 ```java
 import java.net.UnknownHostException;
+import com.basho.riak.client.core.RiakClient;
 
 public class RiakClusters {
     public static void main(String [] args) throws UnknownHostException {
@@ -54,6 +56,7 @@ public class RiakClusters {
 By building a List of [RiakNode](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakNode.html)s, and then building a [RiakCluster](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/RiakCluster.html) object we can specify custom min and max connection #'s, and retry # settings. 
 
 ```java
+import com.basho.riak.client.core.RiakClient;
 import com.basho.riak.client.core.RiakCluster;
 import com.basho.riak.client.core.RiakNode;
 import java.net.UnknownHostException;
