@@ -87,14 +87,369 @@ public class App {
 ```
 
 ### KV Operations
-#### Create
-#### Read
-#### Update
-#### Delete
+
+In the 1.4 client, the simple key-value operations were done through the [RiakBucket](http://basho.github.io/riak-java-client/1.4.4/com/basho/riak/client/bucket/RiakBucket.html) class.  In the 2.0 client, these operations became first-class operations, and each has its own class and associated builder classes(see [FetchValue](http://basho.github.io/riak-java-client/2.0.0/com/basho/riak/client/api/commands/kv/FetchValue.html), [StoreValue](http://basho.github.io/riak-java-client/2.0.0/com/basho/riak/client/api/commands/kv/StoreValue.html), [UpdateValue](http://basho.github.io/riak-java-client/2.0.0/com/basho/riak/client/api/commands/kv/UpdateValue.html), and [DeleteValue](http://basho.github.io/riak-java-client/2.0.0/com/basho/riak/client/api/commands/kv/DeleteValue.html)).
+
+#### Creating Objects
+
+##### Java Client 1.4.x 
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
+public class App
+{
+    // { "foo":"Some String", "bar":"some other string","foobar":5 }
+    class Pojo {
+        public String foo;
+        public String bar;
+        public int foobar;
+    }
+
+    public static void main(String[] args) throws RiakException
+    {
+        IRiakClient riakClient = RiakFactory.pbcClient();
+        Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
+
+        Pojo obj = new Pojo();
+        obj.bar = "barVal";
+        obj.foo = "fooVal";
+        obj.foobar = 42;
+
+        // Store object with default options
+        myBucket.store("TestKey", obj).execute();
+
+        // Store object with custom options (W=ALL)
+        myBucket.store("TestKey", obj).w(Quora.ALL).execute();
+
+        client.shutdown();
+    }
+```
+
+##### Java Client 2.0.x 
+```java
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.cap.Quorum;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.core.query.Location;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class StoreObject {
+
+    // { "foo":"Some String", "bar":"some other string","foobar":5 }
+    static class Pojo {
+        public String foo;
+        public String bar;
+        public int foobar;
+    }
+
+    public static void main(String[] args) throws UnknownHostException, ExecutionException, InterruptedException {
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+
+        Namespace ns = new Namespace("my_bucket");
+        Location location = new Location(ns, "TestKey");
+        Pojo obj = new Pojo();
+        obj.bar = "barVal";
+        obj.foo = "fooVal";
+        obj.foobar = 42;
+
+        // Store object with default options
+        StoreValue sv = new StoreValue.Builder(obj).withLocation(location).build();
+        StoreValue.Response svResponse = client.execute(sv);
+
+        // Store object with custom options (W=ALL)
+        StoreValue storeWithProps = new StoreValue.Builder(obj)
+                                    .withLocation(location)
+                                    .withOption(StoreValue.Option.W, Quorum.allQuorum()).build();
+        
+        StoreValue.Response storeWithPropsResp = client.execute(storeWithProps);
+
+        client.shutdown();
+    }
+}
+```
+
+#### Fetching Objects
+
+##### Java Client 1.4.x 
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
+public class App
+{
+    // { "foo":"Some String", "bar":"some other string","foobar":5 }
+    class Pojo {
+        public String foo;
+        public String bar;
+        public int foobar;
+    }
+
+    public static void main(String[] args) throws RiakException
+    {
+        IRiakClient riakClient = RiakFactory.pbcClient();
+        Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
+
+        Pojo obj = new Pojo();
+        obj.bar = "barVal";
+        obj.foo = "fooVal";
+        obj.foobar = 42;
+
+        myBucket.store("TestKey", obj).execute();
+        
+        // Fetch object as String
+        IRiakObject myObject = myBucket.fetch("TestKey").execute();
+        // note that getValueAsString() will return null here if there's no value in Riak
+        System.out.println(myObject.getValueAsString());
+
+        // Fetch JSON object, map to class
+        Pojo myObject = myBucket.fetch("TestKey", Pojo.class).execute();
+        System.out.println(myObject.foo);
+
+        riakClient.shutdown();
+    }
+}
+```
+
+##### Java Client 2.0.x 
+```java
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.commands.kv.FetchValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.core.query.Location;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class FetchObject {
+
+    // { "foo":"Some String", "bar":"some other string","foobar":5 }
+    static class Pojo {
+        public String foo;
+        public String bar;
+        public int foobar;
+    }
+
+    public static void main(String [] args) throws UnknownHostException, ExecutionException, InterruptedException {
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+
+        Namespace ns = new Namespace("my_bucket");
+        Location location = new Location(ns, "TestKey");
+        Pojo obj = new Pojo();
+        obj.bar = "barVal";
+        obj.foo = "fooVal";
+        obj.foobar = 42;
+
+        StoreValue sv = new StoreValue.Builder(obj).withLocation(location).build();
+        StoreValue.Response svResponse = client.execute(sv);
+
+        FetchValue fv = new FetchValue.Builder(location).build();
+        FetchValue.Response response = client.execute(fv);
+
+        // Fetch object as String
+        String value = response.getValue(String.class);
+        System.out.println(value);
+
+        // Fetch object as Pojo class (map json to object)
+        Pojo myObject = response.getValue(Pojo.class);
+        System.out.println(myObject.foo);
+
+        client.shutdown();
+    }
+}
+```
+#### Updating Objects
+
+##### Simple Updates using Vclocks
+###### Java Client 1.4.x 
+```java
+
+```
+
+###### Java Client 2.0.x 
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.commands.kv.DeleteValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.core.query.Location;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class DeleteObject {
+    public static void main(String[] args) throws UnknownHostException, ExecutionException, InterruptedException {
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+        Location loc = new Location(new Namespace("my_bucket"), "TestKey3");
+
+        // Store an object with a single value
+        StoreValue storeObj = new StoreValue.Builder("obj1").withLocation(loc).build();
+        client.execute(storeObj);
+
+        // To delete single value objects, just create a DeleteValue object
+        // with the Riak object's Location and execute it.
+        DeleteValue delObj = new DeleteValue.Builder(loc).build();
+        client.execute(delObj);
+        
+        client.shutdown();
+    }
+}
+```
+
+##### Updates using a Get/Modify/Store Lifecycle 
+
+##### Java Client 1.4.x 
+```java
+```
+
+##### Java Client 2.0.x 
+```java
+```
+
+#### Deleting Objects
+
+##### Java Client 1.4.x 
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.IRiakObject;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
+public class App
+{
+    public static void main(String[] args) throws RiakException
+    {
+        IRiakClient riakClient = RiakFactory.pbcClient();
+        Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
+
+        // Store object
+        myBucket.store("TestKey", "foo").execute();
+
+        // Delete object
+        myBucket.delete("TestKey".execute();
+
+        client.shutdown();
+    }
+```
+
+##### Java Client 2.0.x 
+```java
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.commands.kv.DeleteValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.core.query.Location;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class DeleteObject {
+    public static void main(String[] args) throws UnknownHostException, ExecutionException, InterruptedException {
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+        Location loc = new Location(new Namespace("my_bucket"), "TestKey3");
+
+        // Store an object
+        StoreValue storeObj = new StoreValue.Builder("obj1")
+                                .withLocation(loc).build();
+        client.execute(storeObj);
+
+        // To delete single value objects, just create a DeleteValue object
+        // with the Riak object's Location and execute it.
+        DeleteValue delObj = new DeleteValue.Builder(loc).build();
+        client.execute(delObj);
+
+        client.shutdown();
+    }
+}
+```
 
 #### Bucket Properties
 
-### Querying 
-#### 2i
-#### MR
-#### Search
+##### Java Client 1.4.x 
+```java
+import com.basho.riak.client.IRiakClient;
+import com.basho.riak.client.RiakException;
+import com.basho.riak.client.RiakFactory;
+import com.basho.riak.client.bucket.Bucket;
+
+public class App
+{
+    public static void main(String[] args) throws RiakException
+    {
+        riakClient = RiakFactory.httpClient();
+
+        // If the bucket does not exist in Riak, it will be created with the default properties
+        // when you use the fetchBucket() method.
+        Bucket myBucket = riakClient.fetchBucket("TestBucket").execute();
+
+        // By using the createBucket() method you can specify properties' values. If the bucket
+        // already exists in Riak the bucket properties will be updated.
+        Bucket myOtherBucket = riakClient.createBucket("TestBucket").nVal(2).r(1).execute();
+
+        // If you have an existing Bucket object, you can modify the values and update Riak
+        Bucket existingBucket = riakClient.fetchBucket("TestBucket").execute();
+        existingBucket = riakClient.updateBucket(existingBucket).nVal(3).r(2).execute();
+
+        riakClient.shutdown();
+    }
+}
+```
+
+##### Java Client 2.0.x 
+```java
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.commands.buckets.FetchBucketProperties;
+import com.basho.riak.client.api.commands.buckets.StoreBucketProperties;
+import com.basho.riak.client.core.operations.FetchBucketPropsOperation;
+import com.basho.riak.client.core.query.BucketProperties;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class BucketTypeProperties
+{
+    public static void main(String [] args) throws UnknownHostException, ExecutionException, InterruptedException {
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+
+        Namespace ns = new Namespace("TestBucket");
+
+        // If the bucket does not exist in Riak, it will be created with the default properties when you query for them. 
+        FetchBucketProperties fetchProps = new FetchBucketProperties.Builder(ns).build();
+
+        FetchBucketPropsOperation.Response fetchResponse = client.execute(fetchProps);
+        BucketProperties bp = fetchResponse.getBucketProperties();
+
+        // By using the StoreBucketProperties command, 
+        // you can specify properties' values. 
+        //
+        // If the bucket already exists in Riak, the bucket 
+        // properties will be updated.
+        //
+        // Only those properties that you specify will be updated, 
+        // there is no need to fetch the bucket properties to edit them.
+        StoreBucketProperties storeProps = 
+            new StoreBucketProperties.Builder(ns)
+            .withNVal(2).withR(1).build();
+
+        client.execute(storeProps);
+
+        client.shutdown();
+    }
+}
+```
