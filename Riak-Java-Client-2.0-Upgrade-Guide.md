@@ -279,6 +279,7 @@ public class FetchObject {
 ```
 
 ###### Java Client 2.0.x 
+```java
 import com.basho.riak.client.api.RiakClient;
 import com.basho.riak.client.api.commands.kv.DeleteValue;
 import com.basho.riak.client.api.commands.kv.StoreValue;
