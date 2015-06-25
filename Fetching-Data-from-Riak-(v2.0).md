@@ -151,4 +151,259 @@ If you do not provide a ConflictResolver, an instance of [DefaultResolver&lt;T&g
 
 The following example demonstrates the use of these interfaces and your own POJO. These are the same implementations we use for our [[Advanced Examples for storing data in Riak|Storing-data-in-riak (v2.0)#wiki-advanced]] and model a game "leaderboard" system. 
 
-// TODO
+### App.java
+```java
+package Leaderboard;
+
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.cap.ConflictResolverFactory;
+import com.basho.riak.client.api.commands.buckets.StoreBucketProperties;
+import com.basho.riak.client.api.commands.kv.FetchValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.core.query.Location;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.Random;
+import java.util.concurrent.ExecutionException;
+
+public class App {
+    public static void main(String [] args) throws UnknownHostException, ExecutionException, InterruptedException {
+
+        // We need some data, of course
+        String playerNames[] = {"Steve","Brian","Bob" };
+        Random generator = new Random();
+        GameLeaderboard gl = new GameLeaderboard("SuperCoolGame");
+
+        for (int i = 0; i < 5; i++)
+        {
+            NameScorePair nsp = new NameScorePair(playerNames[(i+3)%3], generator.nextInt(100));
+            gl.addScore(nsp);
+        }
+
+        // Store our initial leaderboard in Riak
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+        Namespace ns = new Namespace("demo_bucket");
+        setAllowMultForBucket(client, ns);
+
+        // Register our custom conflict resolver,
+        // This tells the Java client to resolve siblings of GameLeaderboard with GameLeaderboardResolver
+        ConflictResolverFactory.INSTANCE.registerConflictResolver(GameLeaderboard.class, new GameLeaderboardResolver());
+
+
+        // If you don't specify a location to the builder, it will look on the object for fields noted with
+        // @RiakBucketType, @RiakBucketName, and @RiakKey annotations to build the location automatically
+        StoreValue storeBoard = new StoreValue.Builder(gl).build();
+        client.execute(storeBoard);
+
+        FetchValue leaderboardFetch =
+                new FetchValue.Builder(
+                    new Location(new Namespace("demo_bucket"), "SuperCoolGame")).build();
+
+        FetchValue.Response response = client.execute(leaderboardFetch);
+
+        // If there are any siblings they will be resolved on calling `getValue()`
+        GameLeaderboard fetchedGL = response.getValue(GameLeaderboard.class);
+
+        // Ouput the results!
+        for ( NameScorePair n : fetchedGL.getScoreList())
+        {
+            System.out.println(n.getName() + " " + n.getScore());
+        }
+
+    }
+
+    public static void setAllowMultForBucket(RiakClient c, Namespace ns)
+            throws ExecutionException, InterruptedException {
+
+        StoreBucketProperties storeBucketProperties =
+                new StoreBucketProperties.Builder(ns)
+                .withAllowMulti(true).build();
+
+        c.execute(storeBucketProperties);
+    }
+}
+```
+
+### GameLeaderboardResolver.java
+```java
+package Leaderboard;
+
+import com.basho.riak.client.api.cap.ConflictResolver;
+import com.basho.riak.client.api.cap.UnresolvedConflictException;
+
+import java.util.Iterator;
+import java.util.List;
+
+public class GameLeaderboardResolver implements ConflictResolver<GameLeaderboard>
+{
+
+    /*
+     * Riak hands us a list of GameLeaderboard objects. Our job is to reconcile
+     * those objects and return a single, resolved GameLeaderboard
+     *
+     * In this example, the logic is pretty straightforward. in our GameLeaderboard
+     * class we created a addScores(Collection<NameScorePair>) method that will do the
+     * heavy lifting for us. By adding all the lists into one GameLeaderboard
+     * via that method, we end up with the top 5 scores from all the siblings
+     *
+     * Worth noting is that your ConflictResolver is *always* called, even if
+     * there are no siblings, or even if there is no object in Riak
+     */
+
+    public GameLeaderboard resolve(List<GameLeaderboard> siblings) throws UnresolvedConflictException
+    {
+        if (siblings.size() > 1)
+        {
+            // We have siblings, need to resolve them
+            Iterator<GameLeaderboard> i = siblings.iterator();
+
+            GameLeaderboard resolvedLeaderboard = new GameLeaderboard(i.next());
+
+            while (i.hasNext())
+            {
+                resolvedLeaderboard.addScores(i.next().getScoreList());
+            }
+
+            return resolvedLeaderboard;
+        }
+        else if (siblings.size() == 1)
+        {
+            // Only one object - just return it
+            return siblings.iterator().next();
+        }
+        else
+        {
+            // No object returned - return null
+            return null;
+        }
+    }
+
+}
+```
+### GameLeaderboard.java
+```java
+package Leaderboard;
+
+import com.basho.riak.client.api.annotations.RiakBucketName;
+import com.basho.riak.client.api.annotations.RiakKey;
+import com.basho.riak.client.api.annotations.RiakVClock;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.TreeSet;
+
+public final class GameLeaderboard
+{
+    @RiakBucketName private String gameBucket = "demo_bucket";
+    @RiakKey private String gameName;
+    @RiakVClock private byte[] vClock = new byte[0]; // Used for Riak version tracking
+
+    private TreeSet<NameScorePair> scoreList = new TreeSet<NameScorePair>();
+
+    // required by Jackson for JSON serialization
+    public GameLeaderboard() {}
+
+    public GameLeaderboard(String gameName)
+    {
+        this.gameName = gameName;
+    }
+
+    public GameLeaderboard(GameLeaderboard other)
+    {
+        this.gameName = other.getGameName();
+        this.addScores(other.getScoreList());
+    }
+
+    public void addScore(NameScorePair s)
+    {
+        scoreList.add(s);
+        if (scoreList.size() > 5)
+            scoreList.pollFirst();
+    }
+
+    public void addScores(Collection<NameScorePair> scores)
+    {
+        scoreList.addAll(scores);
+        while (scoreList.size() > 5)
+            scoreList.pollFirst();
+
+    }
+
+    public String getGameName()
+    {
+        return gameName;
+    }
+
+    public ArrayList<NameScorePair> getScoreList()
+    {
+        return new ArrayList<NameScorePair>(scoreList.descendingSet());
+    }
+}
+```
+### NameScorePair.java
+```java
+package Leaderboard;
+
+public class NameScorePair implements Comparable<NameScorePair>
+{
+    private String name;
+    private int score;
+
+    // Required by Jackson for JSON serialization
+    public NameScorePair() {}
+
+    public NameScorePair(String name, int score)
+    {
+        this.name = name;
+        this.score = score;
+    }
+
+    public int compareTo(NameScorePair t)
+    {
+        if (this.getScore() < t.getScore())
+            return -1;
+        else if (this.getScore() > t.getScore())
+            return 1;
+        else if (this.getName().equalsIgnoreCase(name))
+            return 0;
+        else
+            return -1;
+    }
+
+    @Override
+    public int hashCode()
+    {
+        int hash = 3;
+        hash = 47 * hash + (this.name != null ? this.name.hashCode() : 0);
+        hash = 47 * hash + this.score;
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object o)
+    {
+        if (o == null)
+        {
+            return false;
+        }
+        else if (o instanceof NameScorePair)
+        {
+            return ((name.equalsIgnoreCase(((NameScorePair)o).getName())) &&
+                    (score == ((NameScorePair)o).getScore()));
+        }
+        else
+            return false;
+    }
+
+    public int getScore()
+    {
+        return score;
+    }
+
+    public String getName()
+    {
+        return name;
+    }
+}
+```
