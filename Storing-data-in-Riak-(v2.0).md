@@ -503,26 +503,30 @@ public class NameScorePair implements Comparable<NameScorePair>
 <a name="iriakobject"/>
 ## Storing previously fetched and modified data
 
-Prior to the 1.0.6 release of the Java client if you wanted to do a read/modify/write cycle outside of the store operation, you needed to deal with IRiakObjects directly and still could not avoid an unnecessary fetch during the store operation. As mentioned in [[fetching data from Riak|Fetching-Data-from-Riak#wiki-advanced]]  as of the 1.0.6 client release this problem has been eliminated. 
+To avoid a full Read-Update-Write cycle, you can use the `StoreValue` class directly.  This eliminates the fetch (and associated conflict resolution), which may create siblings, but may be appropriate for your application.
 
-The `StoreObject` now has a method `withoutFetch()` which can be called prior to `execute()`. This eliminates the fetch (and its associated conflict resolution) during the store operation. 
-
-If you're using your own POJO you must include a `byte[]` or `VClock` field annotated with the `@RiakVClock` annotation. This preserves the vector clock in your POJO and is used during the subsequent store operation. 
+Regardless of the method, if you're using your own POJO you must include a `byte[]` or `VClock` field annotated with the `@RiakVClock` annotation. This preserves the vector clock in your POJO and is used during the subsequent store operation. You may also manually add it to the StoreValue operation with the `StoreValue.Builder.withVectorClock()` helper method if you don't have a field on your POJO/object.
 
 The code below shows how our previous example from above would be done to fit this pattern. 
 
 ### App.java
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.RiakException;
-import com.basho.riak.client.RiakFactory;
-import com.basho.riak.client.bucket.Bucket;
-import java.util.Random;
+package Leaderboard;
 
-public class App 
-{
-    public static void main( String[] args ) throws RiakException, InterruptedException
-    {
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.cap.ConflictResolverFactory;
+import com.basho.riak.client.api.commands.buckets.StoreBucketProperties;
+import com.basho.riak.client.api.commands.kv.FetchValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.core.query.Location;
+import com.basho.riak.client.core.query.Namespace;
+
+import java.net.UnknownHostException;
+import java.util.Random;
+import java.util.concurrent.ExecutionException;
+
+public class StoreApp {
+    public static void main( String[] args ) throws UnknownHostException, ExecutionException, InterruptedException {
         // We need some data, of course
         String playerNames[] = {"Steve","Brian","Bob" };
         Random generator = new Random();
@@ -532,234 +536,77 @@ public class App
         {
             NameScorePair nsp = new NameScorePair(playerNames[(i+3)%3], generator.nextInt(100));
             gl.addScore(nsp);
-        }		
+        }
 
         // Store our initial leaderboard in Riak
-        IRiakClient myDefaultHttpClient = RiakFactory.httpClient();
-        Bucket b = myDefaultHttpClient.createBucket("demo_bucket").allowSiblings(true).execute();
-        b.store(gl).withResolver(new GameLeaderboardResolver()).execute();
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+        Namespace ns = new Namespace("demo_bucket");
+        setAllowMultForBucket(client, ns);
 
-        /* 
-         * Now that we have a leaderboard in Riak, lets modify it! 
-         * This simulates a new name/score pair coming in, and we're going
-         * to fetch the existing leaderboard, modify it, then store it back.
-         * We know our sample data only has scores to 100, so using 1000 ensures
-         * we'll modify the object
-         */
-        gl = b.fetch("SuperCoolGame", GameLeaderboard.class)
-                 .withResolver(new GameLeaderboardResolver())
-                 .execute();
+        // Register our custom conflict resolver,
+        // This tells the Java client to resolve siblings of GameLeaderboard with GameLeaderboardResolver
+        ConflictResolverFactory.INSTANCE.registerConflictResolver(GameLeaderboard.class, new GameLeaderboardResolver());
 
-        // Ouput the results!
-        for ( NameScorePair n : gl.getScoreList())
+        // If you don't specify a location to the builder, it will look on the object for fields noted with
+        // @RiakBucketType, @RiakBucketName, and @RiakKey annotations to build the location automatically
+        StoreValue storeBoard = new StoreValue.Builder(gl).build();
+        client.execute(storeBoard);
+
+        FetchValue leaderboardFetch =
+                new FetchValue.Builder(
+                        new Location(new Namespace("demo_bucket"), "SuperCoolGame")).build();
+
+        FetchValue.Response response = client.execute(leaderboardFetch);
+
+        // If there are any siblings they will be resolved on calling `getValue()`
+        GameLeaderboard fetchedGL = response.getValue(GameLeaderboard.class);
+
+        // Output the results!
+        for ( NameScorePair n : fetchedGL.getScoreList())
         {
             System.out.println(n.getName() + " " + n.getScore());
         }
         System.out.println();
 
-        NameScorePair nsp = new NameScorePair("John", 1000);
- 
-        gl.addScore(nsp);
-        
-        /* 
-         * Using the withoutFetch() method means our data is going to be stored in Riak
-         * using the vector clock from the earlier fetch. No fetch/resolve/mutate is performed. 
+        /*
+         * Now that we have a leaderboard in Riak, lets modify it!
+         * This simulates a new name/score pair coming in, and we're going
+         * to modify the leaderboard in Riak by editing our local copy,
+         * and then saving it back with our local version's vclock.
+         * We know our sample data only has scores to 100, so using 1000 ensures
+         * we'll modify the object
          */
-        b.store(gl)
-            .withoutFetch()
-            .execute();
+        NameScorePair nsp = new NameScorePair("John", 1000);
 
-        // Ouput the results!
-        for ( NameScorePair n : gl.getScoreList())
-        {
-            System.out.println(n.getName() + " " + n.getScore());
-        }
-    }
-}
-```
+        fetchedGL.addScore(nsp);
 
-### GameLeaderboardResolver.java
-```java
-package Leaderboard;
+        // Create our update with just a StoreValue.
+        // If you don't have the Bucket Type/Bucket/Key annotated on your POJO, you will have to
+        // manually add them with the StoreValue.Builder.withLocation() option.
+        // Likewise, if you don't have a VectorClock field annotated on your POJO, you will have to
+        // manually add it with the StoreValue.Builder.withVectorClock() option.
+        StoreValue storeValue = new StoreValue.Builder(fetchedGL)
+                // This option is required if you don't have the bucket type, bucket, and key annotated on your POJO
+                .withLocation(new Location(ns, fetchedGL.getGameName()))
+                // This option is required if you don't have a vector clock annotated on your POJO
+                .withVectorClock(response.getVectorClock())
+                .build();
 
-import com.basho.riak.client.api.cap.ConflictResolver;
-import com.basho.riak.client.api.cap.UnresolvedConflictException;
+        // Store the update. Since we didn't do any fetches, we may have siblings to resolve on the next fetch.
+        StoreValue.Response storeResponse = client.execute(storeValue);
 
-import java.util.Iterator;
-import java.util.List;
-
-public class GameLeaderboardResolver implements ConflictResolver<GameLeaderboard>
-{
-
-    /*
-     * Riak hands us a list of GameLeaderboard objects. Our job is to reconcile
-     * those objects and return a single, resolved GameLeaderboard
-     *
-     * In this example, the logic is pretty straightforward. in our GameLeaderboard
-     * class we created a addScores(Collection<NameScorePair>) method that will do the
-     * heavy lifting for us. By adding all the lists into one GameLeaderboard
-     * via that method, we end up with the top 5 scores from all the siblings
-     *
-     * Worth noting is that your ConflictResolver is *always* called, even if
-     * there are no siblings, or even if there is no object in Riak
-     */
-
-    public GameLeaderboard resolve(List<GameLeaderboard> siblings) throws UnresolvedConflictException
-    {
-        if (siblings.size() > 1)
-        {
-            // We have siblings, need to resolve them
-            Iterator<GameLeaderboard> i = siblings.iterator();
-
-            GameLeaderboard resolvedLeaderboard = new GameLeaderboard(i.next());
-
-            while (i.hasNext())
-            {
-                resolvedLeaderboard.addScores(i.next().getScoreList());
-            }
-
-            return resolvedLeaderboard;
-        }
-        else if (siblings.size() == 1)
-        {
-            // Only one object - just return it
-            return siblings.iterator().next();
-        }
-        else
-        {
-            // No object returned - return null
-            return null;
-        }
+        client.shutdown();
+        System.exit(0);
     }
 
-}
-```
+    public static void setAllowMultForBucket(RiakClient c, Namespace ns)
+            throws ExecutionException, InterruptedException {
 
+        StoreBucketProperties storeBucketProperties =
+                new StoreBucketProperties.Builder(ns)
+                        .withAllowMulti(true).build();
 
-
-### GameLeaderboard.java
-```java
-package Leaderboard;
-
-import com.basho.riak.client.api.annotations.RiakBucketName;
-import com.basho.riak.client.api.annotations.RiakKey;
-import com.basho.riak.client.api.annotations.RiakVClock;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.TreeSet;
-
-public final class GameLeaderboard
-{
-    @RiakBucketName private String gameBucket = "demo_bucket";
-    @RiakKey private String gameName;
-    @RiakVClock private byte[] vClock = new byte[0]; // Used for Riak version tracking
-
-    private TreeSet<NameScorePair> scoreList = new TreeSet<NameScorePair>();
-
-    // required by Jackson for JSON serialization
-    public GameLeaderboard() {}
-
-    public GameLeaderboard(String gameName)
-    {
-        this.gameName = gameName;
-    }
-
-    public GameLeaderboard(GameLeaderboard other)
-    {
-        this.gameName = other.getGameName();
-        this.addScores(other.getScoreList());
-    }
-
-    public void addScore(NameScorePair s)
-    {
-        scoreList.add(s);
-        if (scoreList.size() > 5)
-            scoreList.pollFirst();
-    }
-
-    public void addScores(Collection<NameScorePair> scores)
-    {
-        scoreList.addAll(scores);
-        while (scoreList.size() > 5)
-            scoreList.pollFirst();
-
-    }
-
-    public String getGameName()
-    {
-        return gameName;
-    }
-
-    public ArrayList<NameScorePair> getScoreList()
-    {
-        return new ArrayList<NameScorePair>(scoreList.descendingSet());
-    }
-}
-```
-### NameScorePair.java
-```java
-package Leaderboard;
-
-public class NameScorePair implements Comparable<NameScorePair>
-{
-    private String name;
-    private int score;
-
-    // Required by Jackson for JSON serialization
-    public NameScorePair() {}
-
-    public NameScorePair(String name, int score)
-    {
-        this.name = name;
-        this.score = score;
-    }
-
-    public int compareTo(NameScorePair t)
-    {
-        if (this.getScore() < t.getScore())
-            return -1;
-        else if (this.getScore() > t.getScore())
-            return 1;
-        else if (this.getName().equalsIgnoreCase(name))
-            return 0;
-        else
-            return -1;
-    }
-
-    @Override
-    public int hashCode()
-    {
-        int hash = 3;
-        hash = 47 * hash + (this.name != null ? this.name.hashCode() : 0);
-        hash = 47 * hash + this.score;
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object o)
-    {
-        if (o == null)
-        {
-            return false;
-        }
-        else if (o instanceof NameScorePair)
-        {
-            return ((name.equalsIgnoreCase(((NameScorePair)o).getName())) &&
-                    (score == ((NameScorePair)o).getScore()));
-        }
-        else
-            return false;
-    }
-
-    public int getScore()
-    {
-        return score;
-    }
-
-    public String getName()
-    {
-        return name;
+        c.execute(storeBucketProperties);
     }
 }
 ```
