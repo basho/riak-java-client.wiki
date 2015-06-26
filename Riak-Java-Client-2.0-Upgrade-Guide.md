@@ -311,7 +311,7 @@ public class DeleteObject {
 
 ##### Updates using a Get/Modify/Store Lifecycle 
 
-In the 1.4.x client, you would use a [Mutator]() class to modify an object during a get/modify/store automatic update lifecycle. In the 2.0.x client, you can use an [Update]() class instead. The interfaces for each are identical, the mutator was just renamed to fit better with the overall API design. 
+In the 1.4.x client, you would use a [Mutation<T>](http://basho.github.com/riak-java-client/1.0.5/com/basho/riak/client/cap/Mutation.html) class to modify an object during a get/modify/store automatic update lifecycle. In the 2.0.x client, you can use an [UpdateValue.Update<T>](http://basho.github.io/riak-java-client/2.0.1/com/basho/riak/client/api/commands/kv/UpdateValue.Update.html) class instead. The interfaces for each are identical, the mutator was just renamed to fit better with the overall API design. 
 
 ##### Java Client 1.4.x 
 ```java
@@ -343,14 +343,14 @@ public class GameLeaderboardMutation implements Mutation<GameLeaderboard>
 
 // Some time later in your main application code...
 
-        NameScorePair nsp = new NameScorePair("John", 1000);
-        GameLeaderboardMutation glbm = new GameLeaderboardMutation(nsp);
+    NameScorePair nsp = new NameScorePair("John", 1000);
+    GameLeaderboardMutation glbm = new GameLeaderboardMutation(nsp);
 
-        gl = b.store(new GameLeaderboard("SuperCoolGame"))
-            .withMutator(glbm)
-            .withResolver(new GameLeaderboardResolver())
-            .returnBody(true)
-            .execute();
+    gl = b.store(new GameLeaderboard("SuperCoolGame"))
+          .withMutator(glbm)
+          .withResolver(new GameLeaderboardResolver())
+          .returnBody(true)
+          .execute();
 ```
 
 ##### Java Client 2.0.x 
