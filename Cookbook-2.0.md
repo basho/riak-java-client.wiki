@@ -19,4 +19,3 @@ All of the examples are currently based on the 2.0.1 release of the client. The 
 * [[Fetching data from Riak|Fetching-Data-from-Riak-(v2.0)]]
 * [[Storing data in Riak|Storing-data-in-Riak-(v2.0)]]
 * [[Creating and modifying buckets|Creating-and-modifying-buckets-(v2.0)]]
-* [[Using a custom Converter to serialize & de-serialize domain objects|Using-a-custom-Converter-(v2.0)]]
