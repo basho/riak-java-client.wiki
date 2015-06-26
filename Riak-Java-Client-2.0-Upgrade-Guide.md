@@ -311,12 +311,86 @@ public class DeleteObject {
 
 ##### Updates using a Get/Modify/Store Lifecycle 
 
+In the 1.4.x client, you would use a [Mutator]() class to modify an object during a get/modify/store automatic update lifecycle. In the 2.0.x client, you can use an [Update]() class instead. The interfaces for each are identical, the mutator was just renamed to fit better with the overall API design. 
+
 ##### Java Client 1.4.x 
 ```java
+import com.basho.riak.client.cap.Mutation;
+
+public class GameLeaderboardMutation implements Mutation<GameLeaderboard>
+{
+    private NameScorePair nsp;
+    public GameLeaderboardMutation(NameScorePair nsp)
+    {   
+        this.nsp = nsp;
+    }   
+
+    /*
+     * And at the heart of things is this method. After the data in Riak has
+     * been converted to GameLeaderboard Objects and any siblings resolved, 
+     * Mutation.apply() is called and it is where you will do any and all modifications
+     *
+     * Here we add the NameScorePair we passed to the constructor to the 
+     * GameLeaderboard object. After this our modified data will be stored back
+     * to Riak
+     */
+    public GameLeaderboard apply(GameLeaderboard original)
+    {   
+        original.addScore(nsp);
+        return original;
+    }   
+}
+
+// Some time later in your main application code...
+
+        NameScorePair nsp = new NameScorePair("John", 1000);
+        GameLeaderboardMutation glbm = new GameLeaderboardMutation(nsp);
+
+        gl = b.store(new GameLeaderboard("SuperCoolGame"))
+            .withMutator(glbm)
+            .withResolver(new GameLeaderboardResolver())
+            .returnBody(true)
+            .execute();
 ```
 
 ##### Java Client 2.0.x 
 ```java
+import com.basho.riak.client.api.commands.kv.UpdateValue;
+
+public class GameLeaderboardUpdate extends UpdateValue.Update<GameLeaderboard> {
+    private final NameScorePair nsp;
+    public GameLeaderboardUpdate(NameScorePair nsp) {
+        this.nsp = nsp;
+    }
+
+    /*
+     * And at the heart of things is this method. After the data in Riak has
+     * been converted to GameLeaderboard Objects and any siblings resolved,
+     * UpdateValue.Update<T>.apply() is called and it is where you will
+     * do any and all modifications.
+     *
+     * Here we add the NameScorePair we passed to the constructor to the
+     * GameLeaderboard object. After this our modified data will be stored back
+     * to Riak
+     */
+    @Override
+    public GameLeaderboard apply(GameLeaderboard original) {
+        original.addScore(nsp);
+        return original;
+    }
+}
+
+// Some time later in your main application code...
+    NameScorePair nsp = new NameScorePair("John", 1000);
+
+    GameLeaderboardUpdate glbu = new GameLeaderboardUpdate(nsp);
+
+    UpdateValue updateValue = new UpdateValue.Builder(new Location(ns, fetchedGL.getGameName()))
+                                        .withUpdate(glbu)
+                                        .withStoreOption(StoreValue.Option.RETURN_BODY, true)
+                                        .build();
+
+    UpdateValue.Response updateResponse = client.execute(updateValue);
 ```
 
 #### Deleting Objects
