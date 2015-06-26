@@ -272,11 +272,9 @@ public class FetchObject {
 ```
 #### Updating Objects
 
-##### Simple Updates using Vclocks
-###### Java Client 1.4.x 
-```java
+##### Simple Updates using known Vector Clocks
 
-```
+With the 1.4.x client, you had to have a `byte[]` field annotated with the `@RiakVClock` annotation to do a store without a fetch first on sibling-enabled bucket. This option is still available in the 2.0 client, but you can also use a new `.withVectorClock()` builder function to attach a known vector clock value to a StoreValue operation. You may also omit the vector clock altogether if you would like to create a new sibling, but this is not recommended.
 
 ###### Java Client 2.0.x 
 ```java
@@ -296,7 +294,9 @@ public class DeleteObject {
         Location loc = new Location(new Namespace("my_bucket"), "TestKey3");
 
         // Store an object with a single value
-        StoreValue storeObj = new StoreValue.Builder("obj1").withLocation(loc).build();
+        StoreValue storeObj = new StoreValue.Builder("obj1")
+                                    .withVectorClock(knownVClock)
+                                    .withLocation(loc).build();
         client.execute(storeObj);
 
         // To delete single value objects, just create a DeleteValue object
