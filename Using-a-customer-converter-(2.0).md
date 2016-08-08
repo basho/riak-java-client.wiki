@@ -31,38 +31,41 @@ To build and run these examples you'll need to include both the kryo and riak-cl
 
 Note this example is _very_ basic. We're just covering the use of Kryo in a Converter. In this example any links, user metadata, indexes, etc. would be lost in translation. We'll cover that in the next example.
 
-### App.java
+### Main.java
 
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.RiakException;
-import com.basho.riak.client.RiakFactory;
-import com.basho.riak.client.bucket.Bucket;
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.commands.kv.FetchValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.api.convert.ConverterFactory;
+import com.basho.riak.client.core.query.Location;
 
-public class App 
-{
-    public static void main( String[] args ) throws RiakException
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class Main {
+
+    public static void main(String[] args) throws UnknownHostException, ExecutionException, InterruptedException
     {
-        
-        IRiakClient client = RiakFactory.httpClient();
-        
+        ConverterFactory factory = ConverterFactory.getInstance();
+        KryoPersonConverter converter = new KryoPersonConverter();
+        factory.registerConverterForClass(Person.class, converter);
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+
         Person p = new Person("Brian Roach", "1111 Basho Drive", "555-1212");
-        
-        Bucket bucket = client.fetchBucket("PersonBucket").execute();
-        
-        /* One shortcoming of the curent Conveter<T> Interface is that the bucket name is not passed
-         * in automatically. We will be improving this in the next release (1.0.5)
-         */
-        bucket.store(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
-        
-        p = new Person();
-        p.setName("Brian Roach");
-        p = bucket.fetch(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
-        
-        System.out.println(p.getName());
-        System.out.println(p.getAddress());
-        System.out.println(p.getPhone());
-        
+
+        final StoreValue store = new StoreValue.Builder(p).build();
+        client.execute(store);
+
+        final FetchValue fetch = new FetchValue.Builder(new Location(p.getPersonNamespace(), p.getName())).build();
+        final FetchValue.Response fetchResp = client.execute(fetch);
+        final Person fetchedPerson = fetchResp.getValue(Person.class);
+
+        System.out.println(fetchedPerson.getName());
+        System.out.println(fetchedPerson.getAddress());
+        System.out.println(fetchedPerson.getPhone());
+
         client.shutdown();
     }
 }
@@ -70,19 +73,24 @@ public class App
 
 ### Person.java
 ```java
-import com.basho.riak.client.convert.RiakKey;
+import com.basho.riak.client.api.annotations.RiakBucketName;
+import com.basho.riak.client.api.annotations.RiakKey;
+import com.basho.riak.client.core.query.Namespace;
 
 public class Person
 {
-    
     // The @RiakKey annotation marks the field you want to use as the Key in Riak
-    @RiakKey private String name;
-    
+    @RiakKey
+    private String name;
+
+    @RiakBucketName
+    private String riakBucketName = "people";
+
     private String address;
     private String phone;
-    
+
     public Person() {}
-    
+
     public Person(String name, String address, String phone)
     {
         this.name = name;
@@ -119,71 +127,60 @@ public class Person
     {
         this.phone = phone;
     }
- 
+
+    Namespace getPersonNamespace()
+    {
+        return new Namespace(riakBucketName);
+    }
 }
 ```
 ### KryoPersonConverter.java
 ```java
-import com.basho.riak.client.http.util.Constants;
-import com.basho.riak.client.builders.RiakObjectBuilder;
-import com.esotericsoftware.kryo.ObjectBuffer;
+import com.basho.riak.client.api.convert.ConversionException;
+import com.basho.riak.client.api.convert.Converter;
+import com.basho.riak.client.core.util.BinaryValue;
+import com.basho.riak.client.core.util.Constants;
 import com.esotericsoftware.kryo.Kryo;
-import com.basho.riak.client.IRiakObject;
-import com.basho.riak.client.cap.VClock;
-import com.basho.riak.client.convert.ConversionException;
-import com.basho.riak.client.convert.Converter;
+import com.esotericsoftware.kryo.io.Input;
+import com.esotericsoftware.kryo.io.Output;
 
-import com.basho.riak.client.convert.NoKeySpecifedException;
+import java.io.ByteArrayOutputStream;
 
-import static com.basho.riak.client.convert.KeyUtil.getKey;
 
-public class KryoPersonConverter implements Converter<Person>
+public class KryoPersonConverter extends Converter<Person>
 {
-
-    private String bucket;
-    
-    /* One shortcoming of the curent Conveter<T> Interface is that the bucket name is not passed
-     * in automatically. We will be improving this in the next release (1.0.5)
-     */
-    public KryoPersonConverter(String bucket)
+    public KryoPersonConverter()
     {
-        this.bucket = bucket;
+        super(Person.class);
     }
-    
-    public IRiakObject fromDomain(Person domainObject, VClock vclock) throws ConversionException
+
+    public Person toDomain(BinaryValue value, String contentType) throws ConversionException
     {
-        String key = getKey(domainObject);
-        
-        if (key == null)
+        if (value == null)
         {
-            throw new NoKeySpecifedException(domainObject);
+            return null;
         }
-        
-        Kryo kryo = new Kryo();
+
+        final Kryo kryo = new Kryo();
         kryo.register(Person.class);
-        
-        ObjectBuffer ob = new ObjectBuffer(kryo);
-        byte[] value = ob.writeObject(domainObject);
-        
-        return RiakObjectBuilder.newBuilder(bucket, key)
-            .withValue(value)
-            .withVClock(vclock)
-            .withContentType(Constants.CTYPE_OCTET_STREAM)
-            .build();
+        final Input input = new Input(value.getValue());
+
+        final Person person = kryo.readObject(input, Person.class);
+        input.close();
+        return person;
     }
 
-    public Person toDomain(IRiakObject riakObject) throws ConversionException
+    public ContentAndType fromDomain(Person domainObject) throws ConversionException
     {
-        if (riakObject == null)
-            return null;
-        
         Kryo kryo = new Kryo();
         kryo.register(Person.class);
-        ObjectBuffer ob = new ObjectBuffer(kryo);
-        
-        return ob.readObject(riakObject.getValue(), Person.class);
+
+        Output out = new Output(new ByteArrayOutputStream());
+
+        kryo.writeObject(out, domainObject);
+
+        return new ContentAndType(BinaryValue.create(out.toBytes()), Constants.CTYPE_OCTET_STREAM);
     }
-    
 }
 ```
 <a name="example2"/>
