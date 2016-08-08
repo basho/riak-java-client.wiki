@@ -16,7 +16,7 @@ To build and run these examples you'll need to include both the kryo and riak-cl
   <dependency>
     <groupId>com.basho.riak</groupId>
     <artifactId>riak-client</artifactId>
-    <version>1.0.4</version>
+    <version>2.0.6</version>
   </dependency>
   <dependency>
     <groupId>com.googlecode</groupId>
