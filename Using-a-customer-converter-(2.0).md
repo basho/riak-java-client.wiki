@@ -184,7 +184,7 @@ public class KryoPersonConverter extends Converter<Person>
 }
 ```
 <a name="example2"/>
-## Example #2: Converter with secondary indexes, links, and user metadata
+## Example #2: Converter with secondary indexes, and user metadata
 
 This Converter preserves all the Riak data when reading/writing. This example also demonstrates how to use [Secondary Indexes (2i)](http://wiki.basho.com/Secondary-Indexes.html) with your serialized objects.
 
