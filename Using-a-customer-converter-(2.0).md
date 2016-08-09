@@ -43,8 +43,8 @@ import com.basho.riak.client.core.query.Location;
 import java.net.UnknownHostException;
 import java.util.concurrent.ExecutionException;
 
-public class Main {
-
+public class Main 
+{
     public static void main(String[] args) throws UnknownHostException, ExecutionException, InterruptedException
     {
         ConverterFactory factory = ConverterFactory.getInstance();
@@ -188,44 +188,51 @@ public class KryoPersonConverter extends Converter<Person>
 
 This Converter preserves all the Riak data when reading/writing. This example also demonstrates how to use [Secondary Indexes (2i)](http://wiki.basho.com/Secondary-Indexes.html) with your serialized objects.
 
-### App.java
+### Main.java
 ```java
-import com.basho.riak.client.IRiakClient;
-import com.basho.riak.client.RiakException;
-import com.basho.riak.client.RiakFactory;
-import com.basho.riak.client.bucket.Bucket;
-import com.basho.riak.client.query.indexes.BinIndex;
-import java.util.List;
+import com.basho.riak.client.api.RiakClient;
+import com.basho.riak.client.api.commands.indexes.BinIndexQuery;
+import com.basho.riak.client.api.commands.kv.FetchValue;
+import com.basho.riak.client.api.commands.kv.StoreValue;
+import com.basho.riak.client.api.convert.ConverterFactory;
 
-public class App 
+import java.net.UnknownHostException;
+import java.util.concurrent.ExecutionException;
+
+public class Main 
 {
-    public static void main( String[] args ) throws RiakException
+    public static void main(String[] args) throws UnknownHostException, ExecutionException, InterruptedException
     {
-        
-        IRiakClient client = RiakFactory.httpClient();
-        
+        ConverterFactory factory = ConverterFactory.getInstance();
+        KryoPersonConverter converter = new KryoPersonConverter();
+        factory.registerConverterForClass(Person.class, converter);
+
+        RiakClient client = RiakClient.newClient(10017, "127.0.0.1");
+
         Person p = new Person("Brian", "Roach", "1111 Basho Drive", "555-1212", "engineer");
         Person p2 = new Person("Joe", "Smith", "1111 Basho Drive", "555-1211", "engineer");
-        
-        Bucket bucket = client.fetchBucket("PersonBucket").execute();
-        
-        bucket.store(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
-        bucket.store(p2).withConverter(new KryoPersonConverter("PersonBucket")).execute();
-		
+
+
+        client.execute(new StoreValue.Builder(p).build());
+        client.execute(new StoreValue.Builder(p2).build());
+
         // Get the list of keys using the index name we declared in our Person Object
-        List<String> engineers = bucket.fetchIndex(BinIndex.named("job_title")).withValue("engineer").execute();
-		
-	for (String s : engineers)
-	{
-            p = new Person();
-            p.setLastName(s);
-            p = bucket.fetch(p).withConverter(new KryoPersonConverter("PersonBucket")).execute();
-            System.out.println(p.getFullName());
-            System.out.println(p.getAddress());
-            System.out.println(p.getPhone());
-            System.out.println(p.getJobTitle());
+        BinIndexQuery biq = new BinIndexQuery.Builder(p.getPersonNamespace(), "job_title", "engineer").build();
+        final BinIndexQuery.Response indexResponse = client.execute(biq);
+
+        for (BinIndexQuery.Response.Entry idxE : indexResponse.getEntries())
+        {
+            final FetchValue.Response execute =
+                    client.execute(new FetchValue.Builder(idxE.getRiakObjectLocation()).build());
+
+            final Person p3 = execute.getValue(Person.class);
+            System.out.println(p3.getFullName());
+            System.out.println(p3.getAddress());
+            System.out.println(p3.getPhone());
+            System.out.println(p3.getJobTitle());
             System.out.println();
         }
+
         client.shutdown();
     }
 }
@@ -233,34 +240,40 @@ public class App
 
 ###Person.java
 ```java
-import com.basho.riak.client.RiakLink;
-import com.basho.riak.client.convert.RiakIndex;
-import com.basho.riak.client.convert.RiakKey;
-import com.basho.riak.client.convert.RiakLinks;
-import com.basho.riak.client.convert.RiakUsermeta;
-import com.esotericsoftware.kryo.Optional;
-import java.util.Collection;
-import java.util.LinkedList;
+import com.basho.riak.client.api.annotations.RiakIndex;
+import com.basho.riak.client.api.annotations.RiakBucketName;
+import com.basho.riak.client.api.annotations.RiakKey;
+import com.basho.riak.client.api.annotations.RiakUsermeta;
+import com.basho.riak.client.core.query.Namespace;
+
 import java.util.Map;
 
 public class Person
 {
-    
-    @RiakKey private String lastName;
+    // The @RiakKey annotation marks the field you want to use as the Key in Riak
+    @RiakKey
+    private String lastName;
+
+    @RiakBucketName
+    private String riakBucketName = "people";
 
     // Marked transient so kryo doesn't serialize them
     // The KryoPersonConverter will inject these from Riak
-    @RiakIndex(name = "full_name") transient private String fullName;
-    @RiakIndex(name = "job_title") transient private String jobTitle;
-    @RiakLinks transient private Collection<RiakLink> links;
-    @RiakUsermeta transient private Map<String, String> usermetaData;
-    
+    @RiakIndex(name = "full_name")
+    transient private String fullName;
+
+    @RiakIndex(name = "job_title")
+    transient private String jobTitle;
+
+    @RiakUsermeta
+    transient private Map<String, String> usermetaData;
+
     private String firstName;
     private String address;
     private String phone;
-    
+
     public Person() {}
-    
+
     public Person(String firstName, String lastName, String address, String phone, String title)
     {
         this.firstName = firstName;
@@ -286,13 +299,13 @@ public class Person
     {
         return lastName;
     }
-    
+
     public void setLastName(String lastName)
     {
         this.lastName = lastName;
         this.setFullName(firstName + " " + lastName);
     }
-    
+
     public String getAddress()
     {
         return address;
@@ -332,100 +345,60 @@ public class Person
     {
         this.fullName = fullName;
     }
+
+    Namespace getPersonNamespace()
+    {
+        return new Namespace(riakBucketName);
+    }
 }
 ```
 
 ###KryoPersonConverter.java
 ```java
-import com.basho.riak.client.RiakLink;
-import java.util.Collection;
-import com.basho.riak.client.query.indexes.RiakIndexes;
-import java.util.Map;
-import com.basho.riak.client.convert.RiakLinksConverter;
-import com.basho.riak.client.convert.RiakIndexConverter;
-import com.basho.riak.client.convert.UsermetaConverter;
-import com.basho.riak.client.http.util.Constants;
-import com.basho.riak.client.builders.RiakObjectBuilder;
-import com.esotericsoftware.kryo.ObjectBuffer;
+import com.basho.riak.client.api.convert.ConversionException;
+import com.basho.riak.client.api.convert.Converter;
+import com.basho.riak.client.core.util.BinaryValue;
+import com.basho.riak.client.core.util.Constants;
 import com.esotericsoftware.kryo.Kryo;
-import com.basho.riak.client.IRiakObject;
-import com.basho.riak.client.cap.VClock;
-import com.basho.riak.client.convert.ConversionException;
-import com.basho.riak.client.convert.Converter;
+import com.esotericsoftware.kryo.io.Input;
+import com.esotericsoftware.kryo.io.Output;
 
-import com.basho.riak.client.convert.NoKeySpecifedException;
+import java.io.ByteArrayOutputStream;
 
-import static com.basho.riak.client.convert.KeyUtil.getKey;
 
-public class KryoPersonConverter implements Converter<Person>
+public class KryoPersonConverter extends Converter<Person>
 {
-
-    private String bucket;
-    private final UsermetaConverter<Person> usermetaConverter;
-    private final RiakIndexConverter<Person> riakIndexConverter;
-    private final RiakLinksConverter<Person> riakLinksConverter;
-    
-    public KryoPersonConverter(String bucket)
+    public KryoPersonConverter()
     {
-        this.bucket = bucket;
-        this.usermetaConverter = new UsermetaConverter<Person>();
-        this.riakIndexConverter = new RiakIndexConverter<Person>();
-        this.riakLinksConverter = new RiakLinksConverter<Person>();
+        super(Person.class);
     }
-    
-    
-    public IRiakObject fromDomain(Person domainObject, VClock vclock) throws ConversionException
+
+    public Person toDomain(BinaryValue value, String contentType) throws ConversionException
     {
-        //throw new UnsupportedOperationException("Not supported yet.");
-        
-        String key = getKey(domainObject);
-        
-        if (key == null)
+        if (value == null)
         {
-            throw new NoKeySpecifedException(domainObject);
+            return null;
         }
-        
-        Kryo kryo = new Kryo();
+
+        final Kryo kryo = new Kryo();
         kryo.register(Person.class);
-        
-        ObjectBuffer ob = new ObjectBuffer(kryo);
-        byte[] value = ob.writeObject(domainObject);
-        
-        Map<String, String> usermetaData = usermetaConverter.getUsermetaData(domainObject);
-        RiakIndexes indexes = riakIndexConverter.getIndexes(domainObject);
-        Collection<RiakLink> links = riakLinksConverter.getLinks(domainObject);
-        
-        return RiakObjectBuilder.newBuilder(bucket, key)
-            .withValue(value)
-            .withVClock(vclock)
-            .withUsermeta(usermetaData)
-            .withIndexes(indexes)
-            .withLinks(links)
-            .withContentType(Constants.CTYPE_OCTET_STREAM)
-            .build();
-        
-        
+        final Input input = new Input(value.getValue());
+
+        final Person person = kryo.readObject(input, Person.class);
+        input.close();
+        return person;
     }
 
-    public Person toDomain(IRiakObject riakObject) throws ConversionException
+    public ContentAndType fromDomain(Person domainObject) throws ConversionException
     {
-        
-        if (riakObject == null)
-            return null;
-        
         Kryo kryo = new Kryo();
         kryo.register(Person.class);
-        ObjectBuffer ob = new ObjectBuffer(kryo);
-        
-        Person domainObject = ob.readObject(riakObject.getValue(), Person.class);
-        
-        usermetaConverter.populateUsermeta(riakObject.getMeta(), domainObject);
-        riakIndexConverter.populateIndexes(new RiakIndexes(riakObject.allBinIndexes(), riakObject.allIntIndexes()),
-                                               domainObject);
-        riakLinksConverter.populateLinks(riakObject.getLinks(), domainObject);
-        
-        return domainObject;
-        
+
+        Output out = new Output(new ByteArrayOutputStream());
+
+        kryo.writeObject(out, domainObject);
+
+        return new ContentAndType(BinaryValue.create(out.toBytes()), Constants.CTYPE_OCTET_STREAM);
     }
 }
 ```
