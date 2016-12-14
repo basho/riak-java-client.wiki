@@ -14,14 +14,13 @@ The main drivers for this decision are:
 
 As mentioned above, HTTP is not supported with the 2.0 Java Client. 
 
-The following features are currently not implemented as of Riak Java Client 2.0.1:
+The following features were not implemented in 2.x versions of the Riak Java Client prior to version 2.1.0:
 
  - Streaming MapReduce
  - Streaming 2i Queries
  - Streaming List Keys
  - Streaming List Buckets
 
-These are slated to be added soon.
 
 ## Upgrade Guide
 
