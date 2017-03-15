@@ -245,7 +245,7 @@ public class Main
 }
 ```
 
-###Person.java
+### Person.java
 
 ```java
 import com.basho.riak.client.api.annotations.RiakIndex;
@@ -361,7 +361,7 @@ public class Person
 }
 ```
 
-###KryoPersonConverter.java
+### KryoPersonConverter.java
 
 ```java
 import com.basho.riak.client.api.convert.ConversionException;
