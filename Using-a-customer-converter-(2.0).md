@@ -27,6 +27,7 @@ To build and run these examples you'll need to include both the kryo and riak-cl
 ```
 
 <a name="example1"/>
+
 ## Example #1: The basic converter
 
 Note this example is _very_ basic. We're just covering the use of Kryo in a Converter. In this example any links, user metadata, indexes, etc. would be lost in translation. We'll cover that in the next example.
@@ -72,6 +73,7 @@ public class Main
 ```
 
 ### Person.java
+
 ```java
 import com.basho.riak.client.api.annotations.RiakBucketName;
 import com.basho.riak.client.api.annotations.RiakKey;
@@ -134,7 +136,9 @@ public class Person
     }
 }
 ```
+
 ### KryoPersonConverter.java
+
 ```java
 import com.basho.riak.client.api.convert.ConversionException;
 import com.basho.riak.client.api.convert.Converter;
@@ -183,12 +187,15 @@ public class KryoPersonConverter extends Converter<Person>
     }
 }
 ```
+
 <a name="example2"/>
+
 ## Example #2: Converter with secondary indexes, and user metadata
 
 This Converter preserves all the Riak data when reading/writing. This example also demonstrates how to use [Secondary Indexes (2i)](http://wiki.basho.com/Secondary-Indexes.html) with your serialized objects.
 
 ### Main.java
+
 ```java
 import com.basho.riak.client.api.RiakClient;
 import com.basho.riak.client.api.commands.indexes.BinIndexQuery;
@@ -239,6 +246,7 @@ public class Main
 ```
 
 ###Person.java
+
 ```java
 import com.basho.riak.client.api.annotations.RiakIndex;
 import com.basho.riak.client.api.annotations.RiakBucketName;
@@ -354,6 +362,7 @@ public class Person
 ```
 
 ###KryoPersonConverter.java
+
 ```java
 import com.basho.riak.client.api.convert.ConversionException;
 import com.basho.riak.client.api.convert.Converter;
